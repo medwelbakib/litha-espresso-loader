@@ -17,7 +17,7 @@ const FEATURES = [
   ['🔊', { fr: 'Ambiance sonore', en: 'Sound effects' }, { fr: 'Écoulement et « ding » synthétisés en Web Audio, désactivés par défaut, aucun fichier à charger.', en: 'Pouring sound and “ding” synthesised with Web Audio, off by default, no file to download.' }],
   ['😄', { fr: 'Messages drôles', en: 'Funny messages' }, { fr: '« Le voilier-cargo accoste avec vos données… » : FR et EN inclus, ou vos propres messages.', en: '“The sailing cargo ship is docking with your data…”: FR and EN built in, or bring your own.' }],
   ['📱', { fr: 'Responsive', en: 'Responsive' }, { fr: 'S’adapte aux petits écrans et aux fenêtres basses ; boutons ≥ 40 px pour le tactile.', en: 'Adapts to small screens and short windows; buttons ≥ 40 px for touch.' }],
-  ['🧪', { fr: 'Testé', en: 'Tested' }, { fr: 'Tests automatisés Vitest (45 tests, CI GitHub), types TypeScript fournis.', en: 'Automated Vitest tests (45 tests, GitHub CI), TypeScript types included.' }]
+  ['🧪', { fr: 'Testé', en: 'Tested' }, { fr: 'Tests automatisés Vitest (47 tests, CI GitHub), types TypeScript fournis.', en: 'Automated Vitest tests (47 tests, GitHub CI), TypeScript types included.' }]
 ];
 
 const SPECIAL = [
@@ -60,10 +60,14 @@ await loader.done();           ${t({ fr: '// le verre est plein, la modale se fe
       messages: [t({ fr: 'Changez d’onglet maintenant, puis revenez…', en: 'Switch tabs now, then come back…' })]
     });
     loader.show({ progress: 0 });
-    for (let p = 0; p <= 100; p += 2) {
-      loader.setProgress(p);
+    // progression basée sur l'horloge : les minuteurs ralentis d'un onglet caché n'allongent pas la durée
+    const start = Date.now();
+    const total = 6000;
+    while (Date.now() - start < total) {
+      loader.setProgress(((Date.now() - start) / total) * 100);
       await sleep(120);
     }
+    loader.setProgress(100);
     await loader.done();
     loader.on('hide', () => loader.destroy());
   };

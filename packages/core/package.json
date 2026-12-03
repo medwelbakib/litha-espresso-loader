@@ -1,6 +1,6 @@
 {
   "name": "litha-espresso-loader",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Loader modal accessible en forme de machine à café Litha Espresso qui remplit un verre de café pendant le chargement. Vanilla JS, Web Component, React & Vue.",
   "type": "module",
   "main": "./dist/index.js",

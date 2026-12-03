@@ -226,9 +226,40 @@ export class LithaLoader {
     if (this._state === 'loading' || this._state === 'error') {
       this._setState('finishing');
       this._target = 1;
-      this._loop();
+      if (isBrowser && document.hidden) {
+        // onglet caché : requestAnimationFrame est suspendu, on sert le café tout de suite
+        this._completeNow();
+      } else {
+        this._loop();
+        this._watchHidden();
+      }
     }
     return p;
+  }
+
+  /** Si l'onglet passe en arrière-plan pendant la fin du remplissage, on termine sans attendre. */
+  _watchHidden() {
+    if (!isBrowser || this._onHiddenFinish) return;
+    this._onHiddenFinish = () => {
+      if (this._state !== 'finishing') return this._unwatchHidden();
+      if (document.hidden) this._completeNow();
+    };
+    document.addEventListener('visibilitychange', this._onHiddenFinish);
+  }
+
+  _unwatchHidden() {
+    if (this._onHiddenFinish) document.removeEventListener('visibilitychange', this._onHiddenFinish);
+    this._onHiddenFinish = null;
+  }
+
+  _completeNow() {
+    this._unwatchHidden();
+    cancelAnimationFrame(this._raf);
+    this._raf = 0;
+    this._target = 1;
+    this._display = 1;
+    this._render();
+    this._ready();
   }
 
   /** Affiche un état d'erreur (le loader reste ouvert et devient fermable). */
@@ -700,6 +731,7 @@ export class LithaLoader {
   }
 
   _ready() {
+    this._unwatchHidden();
     this._setState('ready');
     this._stopPour();
     if (this._soundOn) this._sound?.ding();
@@ -913,6 +945,7 @@ export class LithaLoader {
 
   _reset() {
     this._clearTimers();
+    if (isBrowser) this._unwatchHidden();
     this._lastSample = null;
     this._rate = null;
     this._state = 'idle';

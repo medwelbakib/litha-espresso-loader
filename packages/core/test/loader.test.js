@@ -414,3 +414,28 @@ describe('LithaLoader.watchFetch', () => {
     expect(window.fetch).toBe(original);
   });
 });
+
+describe('onglet caché pendant la fin', () => {
+  it('done() dans un onglet caché sert le café sans attendre requestAnimationFrame', async () => {
+    const l = track(make({ autoClose: false })).show({ progress: 40 });
+    const spy = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    const raf = vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation(() => 1); // rAF gelé
+    await l.done();
+    expect(l.state).toBe('ready');
+    raf.mockRestore();
+    spy.mockRestore();
+  });
+
+  it('onglet masqué pendant le remplissage final : termine immédiatement', async () => {
+    const l = track(make({ autoClose: false })).show({ progress: 20 });
+    const raf = vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation(() => 1);
+    const p = l.done();
+    expect(l.state).toBe('finishing');
+    const spy = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    document.dispatchEvent(new Event('visibilitychange'));
+    await p;
+    expect(l.state).toBe('ready');
+    raf.mockRestore();
+    spy.mockRestore();
+  });
+});
