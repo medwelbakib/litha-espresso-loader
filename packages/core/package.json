@@ -1,0 +1,88 @@
+{
+  "name": "litha-espresso-loader",
+  "version": "1.0.0",
+  "description": "Loader modal accessible en forme de machine à café Litha Espresso qui remplit un verre de café pendant le chargement. Vanilla JS, Web Component, React & Vue.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/litha-loader.iife.js",
+  "jsdelivr": "./dist/litha-loader.iife.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./element": {
+      "types": "./dist/element.d.ts",
+      "import": "./dist/element.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./vue": {
+      "types": "./dist/vue.d.ts",
+      "import": "./dist/vue.js"
+    },
+    "./iife": "./dist/litha-loader.iife.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": [
+    "./dist/element.js",
+    "./dist/litha-loader.iife.js"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run test && npm run build"
+  },
+  "keywords": [
+    "loader",
+    "spinner",
+    "progress",
+    "modal",
+    "coffee",
+    "espresso",
+    "web-component",
+    "react",
+    "vue",
+    "angular",
+    "a11y",
+    "nuit-de-l-info"
+  ],
+  "license": "MIT",
+  "author": "medwelbakib",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/medwelbakib/litha-espresso-loader.git",
+    "directory": "packages/core"
+  },
+  "bugs": {
+    "url": "https://github.com/medwelbakib/litha-espresso-loader/issues"
+  },
+  "homepage": "https://github.com/medwelbakib/litha-espresso-loader#readme",
+  "peerDependencies": {
+    "react": ">=17",
+    "vue": ">=3"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "happy-dom": "^18.0.0",
+    "vitest": "^3.2.0"
+  }
+}

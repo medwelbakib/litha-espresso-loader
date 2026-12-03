@@ -1,0 +1,1 @@
+export { defineLithaLoaderElement } from './index';

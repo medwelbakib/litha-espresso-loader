@@ -1,0 +1,15 @@
+{
+  "name": "litha-coffee-loader-monorepo",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build:core": "npm run build -w litha-espresso-loader",
+    "test": "npm run test -w litha-espresso-loader",
+    "dev": "npm run build:core && npm run dev -w website",
+    "build": "npm run build:core && npm run build -w website",
+    "publish:core": "npm publish -w litha-espresso-loader"
+  }
+}
