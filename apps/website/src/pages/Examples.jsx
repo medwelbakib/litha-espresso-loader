@@ -109,6 +109,28 @@ await loader.done('${t({ fr: 'Candidature envoyée !', en: 'Application sent!' }
     }
   },
   {
+    id: 'auto',
+    title: { fr: 'Mode automatique : watchFetch()', en: 'Automatic mode: watchFetch()' },
+    text: { fr: 'Une ligne au démarrage de l’app : toute requête lente affiche la machine, sans toucher au reste du code.', en: 'One line at app startup: any slow request shows the machine, without touching the rest of your code.' },
+    code: (t) => `LithaLoader.watchFetch({ drink: 'lungo' });
+
+${t({ fr: '// ailleurs dans l’app, du code normal :', en: '// elsewhere in the app, plain code:' })}
+const photo = await fetch('https://picsum.photos/2000/1200');`,
+    async run(lang, t, setResult) {
+      const stop = LithaLoader.watchFetch({ drink: 'lungo', lang, autoClose: 600 });
+      try {
+        const res = await fetch(`https://picsum.photos/seed/auto${Date.now() % 1000}/2400/1400`);
+        const blob = await res.blob();
+        await sleep(2400);
+        setResult(t({ fr: `${Math.round(blob.size / 1024)} ko, loader affiché automatiquement.`, en: `${Math.round(blob.size / 1024)} kB, loader shown automatically.` }));
+      } catch {
+        setResult(t({ fr: 'Requête impossible (hors ligne ?).', en: 'Request failed (offline?).' }));
+      } finally {
+        stop();
+      }
+    }
+  },
+  {
     id: 'custom',
     title: { fr: 'Boisson et thème sur mesure', en: 'Custom drink and theme' },
     text: { fr: 'Une boisson inventée, des couleurs à vous, un message de fin personnalisé.', en: 'An invented drink, your own colours, a custom ready message.' },

@@ -13,11 +13,20 @@ const FEATURES = [
   ['🧩', { fr: 'Sans framework', en: 'Framework-free' }, { fr: 'Vanilla JS + Shadow DOM, Web Component <litha-loader>, wrappers React et Vue, compatible Angular et Svelte.', en: 'Vanilla JS + Shadow DOM, <litha-loader> Web Component, React and Vue wrappers, works with Angular and Svelte.' }],
   ['🎨', { fr: 'Personnalisable', en: 'Customisable' }, { fr: 'Couleurs, textes, langue, messages, boisson personnalisée, thème clair / sombre, ::part() pour le CSS.', en: 'Colours, texts, language, messages, custom drinks, light / dark theme, ::part() for CSS.' }],
   ['♿', { fr: 'Accessible', en: 'Accessible' }, { fr: 'role="dialog", progressbar ARIA, focus piégé puis restauré, annonces polies, Échap, prefers-reduced-motion.', en: 'role="dialog", ARIA progressbar, focus trapped then restored, polite announcements, Escape, prefers-reduced-motion.' }],
-  ['🪶', { fr: 'Léger', en: 'Lightweight' }, { fr: '≈ 11 ko gzip, zéro dépendance, SVG inline, boucle d’animation stoppée dès que rien ne bouge.', en: '≈ 11 kB gzipped, zero dependencies, inline SVG, animation loop stops as soon as nothing moves.' }],
+  ['🪶', { fr: 'Léger', en: 'Lightweight' }, { fr: '≈ 12 ko gzip, zéro dépendance, SVG inline, boucle d’animation stoppée dès que rien ne bouge.', en: '≈ 12 kB gzipped, zero dependencies, inline SVG, animation loop stops as soon as nothing moves.' }],
   ['🔊', { fr: 'Ambiance sonore', en: 'Sound effects' }, { fr: 'Écoulement et « ding » synthétisés en Web Audio, désactivés par défaut, aucun fichier à charger.', en: 'Pouring sound and “ding” synthesised with Web Audio, off by default, no file to download.' }],
   ['😄', { fr: 'Messages drôles', en: 'Funny messages' }, { fr: '« Le voilier-cargo accoste avec vos données… » : FR et EN inclus, ou vos propres messages.', en: '“The sailing cargo ship is docking with your data…”: FR and EN built in, or bring your own.' }],
   ['📱', { fr: 'Responsive', en: 'Responsive' }, { fr: 'S’adapte aux petits écrans et aux fenêtres basses ; boutons ≥ 40 px pour le tactile.', en: 'Adapts to small screens and short windows; buttons ≥ 40 px for touch.' }],
-  ['🧪', { fr: 'Testé', en: 'Tested' }, { fr: 'Tests automatisés Vitest (37 tests), types TypeScript fournis.', en: 'Automated Vitest tests (37 tests), TypeScript types included.' }]
+  ['🧪', { fr: 'Testé', en: 'Tested' }, { fr: 'Tests automatisés Vitest (45 tests, CI GitHub), types TypeScript fournis.', en: 'Automated Vitest tests (45 tests, GitHub CI), TypeScript types included.' }]
+];
+
+const SPECIAL = [
+  ['🌊', { fr: 'Café vivant', en: 'Living coffee' }, { fr: 'Surface qui ondule, bulles qui remontent, dernières gouttes après l’écoulement, et un cœur ❤️ qui s’échappe du verre quand c’est prêt.', en: 'A rippling surface, rising bubbles, last drops after the pour, and a heart ❤️ floating out of the glass when it is ready.' }],
+  ['⏱️', { fr: 'Temps restant', en: 'Time left' }, { fr: '« 62 % · ≈ 4 s » : l’estimation suit la vitesse réelle du téléchargement.', en: '“62 % · ≈ 4 s”: the estimate follows the real download speed.' }],
+  ['🔔', { fr: 'Onglet en arrière-plan', en: 'Background tab' }, { fr: 'Parti sur un autre onglet ? Le titre devient « ☕ Votre café est prêt ! » et la modale attend votre retour.', en: 'Switched tabs? The title turns into “☕ Your coffee is ready!” and the modal waits for you.' }],
+  ['🪄', { fr: 'Mode automatique', en: 'Automatic mode' }, { fr: 'LithaLoader.watchFetch() : une ligne, et chaque requête lente fait couler un café. Zéro code ailleurs.', en: 'LithaLoader.watchFetch(): one line, and every slow request brews a coffee. No other code.' }],
+  ['🌱', { fr: 'Éco-conçu', en: 'Eco-designed' }, { fr: 'Animation et messages en pause quand l’onglet est caché, aucune image ni fichier audio, rien ne tourne au repos.', en: 'Animation and messages pause when the tab is hidden, no image or audio file, nothing runs when idle.' }],
+  ['📳', { fr: 'Vibration', en: 'Haptics' }, { fr: 'Option haptics : une petite vibration sur mobile quand le café est servi.', en: 'haptics option: a short vibration on mobile when the coffee is served.' }]
 ];
 
 export default function Home() {
@@ -38,6 +47,22 @@ await loader.done();           ${t({ fr: '// le verre est plein, la modale se fe
     for (let p = 0; p <= 100; p += 5) {
       loader.setProgress(p);
       await sleep(110);
+    }
+    await loader.done();
+    loader.on('hide', () => loader.destroy());
+  };
+
+  // lance un chargement de 6 s : changez d'onglet pour voir le titre « ☕ … prêt ! »
+  const tryBackgroundTab = async () => {
+    const loader = new LithaLoader({
+      drink: 'latte',
+      lang,
+      messages: [t({ fr: 'Changez d’onglet maintenant, puis revenez…', en: 'Switch tabs now, then come back…' })]
+    });
+    loader.show({ progress: 0 });
+    for (let p = 0; p <= 100; p += 2) {
+      loader.setProgress(p);
+      await sleep(120);
     }
     await loader.done();
     loader.on('hide', () => loader.destroy());
@@ -141,6 +166,25 @@ await loader.done();           ${t({ fr: '// le verre est plein, la modale se fe
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="wrap section" aria-labelledby="special">
+        <h2 id="special">{t({ fr: 'Ce qui le rend unique', en: 'What makes it special' })}</h2>
+        <p className="sub">{t({ fr: 'Les petits détails qui font la différence entre un spinner et une vraie pause café.', en: 'The small details that turn a spinner into a real coffee break.' })}</p>
+        <ul className="features">
+          {SPECIAL.map(([icon, title, text]) => (
+            <li key={title.fr} className="card special">
+              <span className="f-icon" aria-hidden="true">{icon}</span>
+              <h3>{t(title)}</h3>
+              <p>{t(text)}</p>
+            </li>
+          ))}
+        </ul>
+        <div className="cta" style={{ marginTop: 24 }}>
+          <button type="button" className="btn" onClick={tryBackgroundTab}>
+            🔔 {t({ fr: 'Tester l’onglet en arrière-plan', en: 'Try the background tab' })}
+          </button>
+        </div>
       </section>
 
       <section className="wrap section" aria-labelledby="drinks">

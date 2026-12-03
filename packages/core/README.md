@@ -14,7 +14,12 @@ Built for the **“Litha Coffee Loading”** challenge of the Nuit de l’Info, 
 - Customisable colours, texts, language (fr/en) and messages. Funny messages by default.
 - Steam, crema, foam, coffee beans, optional synthesised sound (**off by default**).
 - Respects `prefers-reduced-motion`, `prefers-color-scheme` and `forced-colors`. Responsive.
-- ~11 kB gzipped, animation loop stops as soon as nothing moves. TypeScript types included. Tested (Vitest).
+- **Living coffee:** rippling surface, rising bubbles, last drops after the pour, a heart floating out of the glass when ready.
+- **Time left** (“62 % · ≈ 4 s”) estimated from the real speed.
+- **Background tab:** tab title turns into “☕ … ready!” and the modal waits for the user to come back.
+- **Automatic mode:** `LithaLoader.watchFetch()` shows the loader for every slow request, one line of code.
+- Optional vibration on mobile; pauses when the tab is hidden (eco-design).
+- ~12 kB gzipped, animation loop stops as soon as nothing moves. TypeScript types included. Tested (Vitest).
 
 **Website, Playground and docs:** https://litha-coffee-loader.vercel.app  
 **Source code:** https://github.com/medwelbakib/litha-espresso-loader  
@@ -66,6 +71,14 @@ loader.hide();
 
 Shortcut: `await brew(promise, options)` creates a loader, shows it during the promise and serves the coffee.
 
+### Automatic mode
+
+```js
+// one line at startup: every fetch() slower than 300 ms brews a coffee
+const stop = LithaLoader.watchFetch({ drink: 'lungo', filter: (url) => url.includes('/api/') });
+stop(); // restores the original fetch
+```
+
 ### API
 
 | Method | Description |
@@ -83,7 +96,7 @@ Shortcut: `await brew(promise, options)` creates a loader, shows it during the p
 | `on(event, fn) → off()` | Events `show`, `progress`, `ready`, `error`, `hide`. |
 | `destroy()` | Removes everything (DOM, timers, audio). |
 
-Properties: `state` (`idle`, `pending`, `loading`, `finishing`, `ready`, `error`), `progress` (`null` when indeterminate), `isVisible`, `element`.
+Properties: `eta` (estimated seconds left, or `null`), `state` (`idle`, `pending`, `loading`, `finishing`, `ready`, `error`), `progress` (`null` when indeterminate), `isVisible`, `element`.
 
 ## Customisation
 
@@ -108,6 +121,9 @@ new LithaLoader({
   delay: 300,                    // shows nothing if loading takes less than 300 ms
   indeterminateDuration: 6000,   // fill speed in indeterminate mode
   reducedMotion: 'auto',         // auto | true | false
+  showEta: true,                 // “≈ 4 s” in real-progress mode
+  notifyTitle: true,             // background tab: “☕ … ready!” title, closes on return
+  haptics: false,                // vibrate on mobile when ready
   floatingBeans: true,
   lockScroll: true,
   inline: false,                 // non-modal rendering inside `container`

@@ -14,7 +14,12 @@ Réalisé pour le défi **« Litha Coffee Loading »** de la Nuit de l'Info, pro
 - Couleurs, textes, langue (fr/en) et messages personnalisables. Messages humoristiques par défaut.
 - Vapeur, crema, mousse, grains de café, son synthétisé facultatif (**désactivé par défaut**).
 - Respecte `prefers-reduced-motion`, `prefers-color-scheme` et `forced-colors`. Responsive.
-- ~11 ko gzip, boucle d'animation arrêtée dès que rien ne bouge. Types TypeScript inclus. Testé (Vitest).
+- **Café vivant :** surface qui ondule, bulles qui remontent, dernières gouttes après l’écoulement, un cœur qui s’échappe du verre quand c’est prêt.
+- **Temps restant** (« 62 % · ≈ 4 s ») estimé d’après la vitesse réelle.
+- **Onglet en arrière-plan :** le titre devient « ☕ … prêt ! » et la modale attend le retour de l’utilisateur.
+- **Mode automatique :** `LithaLoader.watchFetch()` affiche le loader pour chaque requête lente, en une ligne.
+- Vibration facultative sur mobile ; pause quand l’onglet est caché (éco-conception).
+- ~12 ko gzip, boucle d'animation arrêtée dès que rien ne bouge. Types TypeScript inclus. Testé (Vitest).
 
 **Site, Playground et documentation :** https://litha-coffee-loader.vercel.app  
 **Code source :** https://github.com/medwelbakib/litha-espresso-loader  
@@ -66,6 +71,14 @@ loader.hide();
 
 Raccourci : `await brew(promesse, options)` crée un loader, l'affiche pendant la promesse et sert le café.
 
+### Mode automatique
+
+```js
+// une ligne au démarrage : chaque fetch() de plus de 300 ms fait couler un café
+const stop = LithaLoader.watchFetch({ drink: 'lungo', filter: (url) => url.includes('/api/') });
+stop(); // rend le fetch d'origine
+```
+
 ### API
 
 | Méthode | Description |
@@ -83,7 +96,7 @@ Raccourci : `await brew(promesse, options)` crée un loader, l'affiche pendant l
 | `on(event, fn) → off()` | Événements `show`, `progress`, `ready`, `error`, `hide`. |
 | `destroy()` | Supprime tout (DOM, timers, audio). |
 
-Propriétés : `state` (`idle`, `pending`, `loading`, `finishing`, `ready`, `error`), `progress` (`null` si indéterminé), `isVisible`, `element`.
+Propriétés : `eta` (secondes restantes estimées, ou `null`), `state` (`idle`, `pending`, `loading`, `finishing`, `ready`, `error`), `progress` (`null` si indéterminé), `isVisible`, `element`.
 
 ## Personnalisation
 
@@ -108,6 +121,9 @@ new LithaLoader({
   delay: 300,                    // n'affiche rien si le chargement dure moins de 300 ms
   indeterminateDuration: 6000,   // vitesse de remplissage en mode indéterminé
   reducedMotion: 'auto',         // auto | true | false
+  showEta: true,                 // « ≈ 4 s » en progression réelle
+  notifyTitle: true,             // onglet caché : titre « ☕ … prêt ! », fermeture au retour
+  haptics: false,                // vibration sur mobile quand c'est prêt
   floatingBeans: true,
   lockScroll: true,
   inline: false,                 // rendu non modal dans `container`

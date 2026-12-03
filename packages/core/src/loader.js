@@ -53,6 +53,12 @@ export const DEFAULT_OPTIONS = {
   indeterminateDuration: 6000,
   /** 'auto' (suit prefers-reduced-motion) | true | false */
   reducedMotion: 'auto',
+  /** Affiche le temps restant estimé (« ≈ 4 s ») en mode progression réelle. */
+  showEta: true,
+  /** Si l'onglet est en arrière-plan quand le café est prêt : titre de l'onglet « ☕ … prêt ! » et fermeture différée au retour. */
+  notifyTitle: true,
+  /** Vibration (mobile) quand le café est prêt. */
+  haptics: false,
   /** Grains de café flottants en arrière-plan. */
   floatingBeans: true,
   /** Bloque le défilement de la page pendant l'affichage. */
@@ -127,11 +133,35 @@ export class LithaLoader {
     if (this._state === 'idle') return this.show({ progress: v * 100 });
     if (this._state === 'ready' || this._state === 'finishing' || this._state === 'error') return this;
     this._indeterminate = false;
+    this._sampleRate(v);
     this._target = v;
     this._syncMode();
     this._emit('progress', { progress: Math.round(v * 100) });
     this._loop();
     return this;
+  }
+
+  /** Vitesse de progression lissée (fraction / s), pour estimer le temps restant. */
+  _sampleRate(v) {
+    const t = now();
+    const last = this._lastSample;
+    if (!last || v < last.v) {
+      this._lastSample = { t, v };
+      this._rate = null;
+      return;
+    }
+    const dt = (t - last.t) / 1000;
+    if (dt < 0.05) return;
+    const r = (v - last.v) / dt;
+    this._rate = this._rate == null ? r : this._rate * 0.7 + r * 0.3;
+    this._lastSample = { t, v };
+  }
+
+  /** Temps restant estimé en secondes, ou null. */
+  get eta() {
+    if (this._indeterminate || !this._rate || this._rate <= 0 || this._state !== 'loading') return null;
+    const s = (1 - this._target) / this._rate;
+    return s > 0 && s < 3600 ? s : null;
   }
 
   /** Repasse en mode indéterminé. */
@@ -232,6 +262,7 @@ export class LithaLoader {
     this._raf = 0;
     this._dom.overlay.classList.remove('visible');
     const finish = () => {
+      this._restoreTitle();
       this._host.remove();
       this._unlockScroll();
       document.removeEventListener('keydown', this._onKeydown, true);
@@ -310,6 +341,63 @@ export class LithaLoader {
     return this;
   }
 
+  /**
+   * Mode automatique : surveille window.fetch et affiche le loader dès qu'une requête dure
+   * plus de `delay` ms (300 par défaut). Le café est servi quand toutes les requêtes sont terminées.
+   * Renvoie une fonction qui arrête la surveillance (avec `.loader` pour accéder à l'instance).
+   *
+   *   const stop = LithaLoader.watchFetch({ drink: 'lungo', filter: (url) => url.includes('/api/') });
+   */
+  static watchFetch(options = {}) {
+    const noop = () => {};
+    if (!isBrowser || typeof window.fetch !== 'function') return noop;
+    const { filter, ...loaderOptions } = options;
+    const loader = new LithaLoader({ delay: 300, autoClose: 500, ...loaderOptions });
+    const original = window.fetch;
+    let pending = 0;
+
+    const start = () => {
+      if (loader.state === 'ready' || loader.state === 'finishing') {
+        loader.hide().then(() => pending > 0 && loader.show());
+      } else {
+        loader.show();
+      }
+    };
+    const end = () => {
+      pending = Math.max(0, pending - 1);
+      if (pending === 0) loader.done();
+    };
+
+    const patched = function (input, init) {
+      let url = '';
+      try {
+        url = typeof input === 'string' ? input : input && input.url ? input.url : String(input);
+      } catch (_) {
+        /* ignore */
+      }
+      if (filter && !filter(url, init)) return original.call(this, input, init);
+      pending++;
+      if (pending === 1) start();
+      let p;
+      try {
+        p = original.call(this, input, init);
+      } catch (err) {
+        end();
+        throw err;
+      }
+      Promise.resolve(p).then(end, end);
+      return p;
+    };
+    window.fetch = patched;
+
+    const stop = () => {
+      if (window.fetch === patched) window.fetch = original;
+      loader.destroy();
+    };
+    stop.loader = loader;
+    return stop;
+  }
+
   /** Active / coupe le son. */
   setSound(on) {
     this._soundOn = !!on;
@@ -325,6 +413,7 @@ export class LithaLoader {
 
   destroy() {
     this._clearTimers();
+    if (isBrowser) this._restoreTitle();
     cancelAnimationFrame(this._raf);
     if (this._host) this._host.remove();
     if (this._onKeydown) document.removeEventListener('keydown', this._onKeydown, true);
@@ -433,7 +522,10 @@ export class LithaLoader {
       soundBtn: $('.sound'),
       closeBtn: $('.close'),
       live: $('.live'),
-      beans: root.querySelectorAll('.floating span')
+      beans: root.querySelectorAll('.floating span'),
+      waveG: $('.wave-g'),
+      wave: $('.wave'),
+      heartG: $('.heart-g')
     };
     this._dom.beans.forEach((b, i) => {
       b.style.left = `${8 + i * 16 + (i % 2) * 5}%`;
@@ -475,6 +567,7 @@ export class LithaLoader {
     d.shine.setAttribute('x2', String(100 - g.bottomHalf + 5));
     d.shine.setAttribute('y2', String(GLASS_BOTTOM - 10));
     d.steam.setAttribute('transform', `translate(100 ${g.top - 4})`);
+    d.heartG.setAttribute('transform', `translate(100 ${g.top + 6})`);
     d.liquid.textContent = '';
     this._layers = drink.layers.map((layer) => {
       const rect = document.createElementNS(SVG_NS, 'rect');
@@ -526,6 +619,12 @@ export class LithaLoader {
     }
     d.stream.setAttribute('y2', String(Math.max(130, surface)));
     if (current) d.overlay.style.setProperty('--litha-stream', layerColor(current.color));
+    // surface ondulée, bulles qui remontent jusqu'à la surface, gouttes qui tombent jusqu'à elle
+    d.waveG.setAttribute('transform', `translate(0 ${(surface - 1).toFixed(2)})`);
+    d.waveG.style.opacity = p > 0.03 ? '1' : '0';
+    d.wave.setAttribute('fill', this._crema ? 'var(--litha-crema)' : layerColor((current || {}).color || 'coffee'));
+    d.svg.style.setProperty('--rise', String(Math.max(0, Math.round(GLASS_BOTTOM - surface - 6))));
+    d.svg.style.setProperty('--fall', String(Math.max(0, Math.round(surface - 133))));
   }
 
   _renderTexts(p) {
@@ -536,7 +635,8 @@ export class LithaLoader {
       setText(d.pct, '');
       setText(d.display, this._dotFrame());
     } else if (this._state === 'loading' || this._state === 'finishing') {
-      setText(d.pct, `${pct} %`);
+      const eta = this.options.showEta ? this.eta : null;
+      setText(d.pct, eta && eta >= 1 ? `${pct} % · ≈ ${eta < 60 ? Math.ceil(eta) + ' s' : Math.ceil(eta / 60) + ' min'}` : `${pct} %`);
       setText(d.display, `${pct}%`);
       d.bar.setAttribute('aria-valuenow', String(pct));
       d.bar.setAttribute('aria-valuetext', `${pct} %`);
@@ -616,9 +716,38 @@ export class LithaLoader {
     this._focusFirstAction();
     this._emit('ready');
     this._readyResolvers.splice(0).forEach((r) => r());
-    if (this.options.autoClose !== false && this.options.autoClose != null) {
-      this._timeout(() => this.hide(), Number(this.options.autoClose) || 0);
+    if (this.options.haptics && isBrowser && navigator.vibrate) {
+      try {
+        navigator.vibrate([40, 30, 40]);
+      } catch (_) {
+        /* ignore */
+      }
     }
+    const scheduleClose = () => {
+      if (this.options.autoClose !== false && this.options.autoClose != null) {
+        this._timeout(() => this.hide(), Number(this.options.autoClose) || 0);
+      }
+    };
+    if (this.options.notifyTitle !== false && isBrowser && document.hidden) {
+      // onglet en arrière-plan : on prévient via le titre et on attend le retour pour fermer
+      this._savedTitle = document.title;
+      document.title = `☕ ${this.options.readyTitle || this._t('ready')}`;
+      this._onVisible = () => {
+        if (document.hidden) return;
+        this._restoreTitle();
+        if (this._state === 'ready') scheduleClose();
+      };
+      document.addEventListener('visibilitychange', this._onVisible);
+    } else {
+      scheduleClose();
+    }
+  }
+
+  _restoreTitle() {
+    if (this._onVisible) document.removeEventListener('visibilitychange', this._onVisible);
+    this._onVisible = null;
+    if (this._savedTitle != null) document.title = this._savedTitle;
+    this._savedTitle = null;
   }
 
   _focusFirstAction() {
@@ -680,7 +809,8 @@ export class LithaLoader {
     else this._showMessage('');
     if (list.length < 2) return;
     const next = () => {
-      if (this._customMessage) return;
+      // éco-conception : rien ne change tant que l'onglet est caché
+      if (this._customMessage || (isBrowser && document.hidden)) return;
       const cur = this._dom.message.textContent;
       let msg;
       do msg = list[Math.floor(Math.random() * list.length)];
@@ -783,6 +913,8 @@ export class LithaLoader {
 
   _reset() {
     this._clearTimers();
+    this._lastSample = null;
+    this._rate = null;
     this._state = 'idle';
     this._target = 0;
     this._display = 0;

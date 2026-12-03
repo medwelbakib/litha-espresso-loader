@@ -73,6 +73,14 @@ export function fillHeight(g) {
   return (GLASS_BOTTOM - 2 - g.top) * 0.86;
 }
 
+/** Surface ondulée du liquide (2 périodes de plus que la largeur, pour défiler en boucle). */
+function wavePath() {
+  let d = 'M50 0';
+  for (let x = 50; x < 170; x += 20) d += ` Q${x + 5} -2 ${x + 10} 0 Q${x + 15} 2 ${x + 20} 0`;
+  return d + ' L170 7 L50 7 Z';
+}
+const WAVE = wavePath();
+
 /** Gabarit SVG de la machine. `id` rend les références (clipPath) uniques. */
 export function machineSVG(id) {
   return `
@@ -126,11 +134,16 @@ export function machineSVG(id) {
 
   <!-- écoulement -->
   <line class="stream" x1="100" y1="128" x2="100" y2="128"/>
+  <g class="drops"><circle cx="100" cy="131" r="1.9"/><circle cx="100" cy="131" r="1.5"/></g>
 
   <!-- verre -->
   <g class="glass">
     <path class="glass-body" fill="rgba(255,255,255,.12)"/>
     <g clip-path="url(#clip-${id})" class="liquid"></g>
+    <g clip-path="url(#clip-${id})" class="fx">
+      <g class="wave-g"><path class="wave" d="${WAVE}"/></g>
+      <g class="bubbles"><circle cx="91" cy="199" r="1.4"/><circle cx="104" cy="199" r="1"/><circle cx="110" cy="199" r="1.3"/><circle cx="97" cy="199" r=".9"/></g>
+    </g>
     <path class="glass-outline" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2" stroke-linejoin="round"/>
     <line class="glass-shine" stroke="rgba(255,255,255,.55)" stroke-width="2.5" stroke-linecap="round"/>
   </g>
@@ -141,6 +154,9 @@ export function machineSVG(id) {
     <path d="M0 -4 c-6 -8 6 -14 0 -22 c-6 -8 6 -14 0 -22"/>
     <path d="M10 0 c-6 -8 6 -14 0 -22 c-6 -8 6 -14 0 -22"/>
   </g>
+
+  <!-- cœur de vapeur quand le café est prêt -->
+  <g class="heart-g"><path class="heart" d="M0 7 C-13 -2 -8 -14 0 -6 C8 -14 13 -2 0 7 Z"/></g>
 
   <!-- égouttoir -->
   <rect x="22" y="202" width="156" height="14" rx="5" fill="var(--litha-primary-dark)"/>

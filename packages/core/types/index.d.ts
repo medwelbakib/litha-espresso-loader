@@ -59,6 +59,12 @@ export interface LithaLoaderOptions {
   delay?: number;
   indeterminateDuration?: number;
   reducedMotion?: 'auto' | boolean;
+  /** Estimated time remaining (« ≈ 4 s ») in real-progress mode. Default true. */
+  showEta?: boolean;
+  /** Background tab: tab title « ☕ … ready! » and auto-close postponed until the user comes back. Default true. */
+  notifyTitle?: boolean;
+  /** Vibrate (mobile) when ready. Default false. */
+  haptics?: boolean;
   floatingBeans?: boolean;
   lockScroll?: boolean;
   container?: HTMLElement | null;
@@ -86,6 +92,8 @@ export declare class LithaLoader {
   /** Progression 0–100, ou null en mode indéterminé. */
   readonly progress: number | null;
   readonly isVisible: boolean;
+  /** Estimated seconds remaining in real-progress mode, or null. */
+  readonly eta: number | null;
   /** Élément hôte (shadow DOM) une fois construit. */
   readonly element: HTMLElement | null;
 
@@ -104,6 +112,14 @@ export declare class LithaLoader {
   on(event: LoaderEvent, fn: (e: LoaderEventDetail) => void): () => void;
   off(event: LoaderEvent, fn: (e: LoaderEventDetail) => void): this;
   destroy(): void;
+
+  /**
+   * Automatic mode: watches window.fetch and shows the loader for any request slower than `delay` ms.
+   * Returns a function that stops watching (its `.loader` property is the instance).
+   */
+  static watchFetch(
+    options?: LithaLoaderOptions & { filter?: (url: string, init?: RequestInit) => boolean }
+  ): (() => void) & { loader: LithaLoader };
 }
 
 export declare function createLoader(options?: LithaLoaderOptions): LithaLoader;

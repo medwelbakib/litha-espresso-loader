@@ -140,6 +140,7 @@ nav { order: 2; }
 .features { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
 .features li { padding: 22px; }
 .features p { margin: 0; color: var(--muted); font-size: .95rem; }
+.features .special { border-top: 3px solid var(--accent, #e0862b); }
 .f-icon { font-size: 1.6rem; display: block; margin-bottom: 8px; }
 .drinks { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
 .drink { width: 100%; height: 100%; display: grid; gap: 4px; text-align: left; padding: 18px; font: inherit; color: inherit; cursor: pointer; transition: transform .15s, border-color .15s; }

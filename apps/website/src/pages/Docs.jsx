@@ -50,6 +50,9 @@ const OPTIONS = [
   ['delay', '0', { fr: 'N’affiche rien si le chargement finit avant N ms (anti-flash)', en: 'Shows nothing if loading ends within N ms (no flash)' }],
   ['indeterminateDuration', '6000', { fr: 'Vitesse du remplissage indéterminé (constante de temps, ms)', en: 'Indeterminate fill speed (time constant, ms)' }],
   ['reducedMotion', "'auto'", { fr: "'auto' (suit le système) | true | false", en: "'auto' (follows the system) | true | false" }],
+  ['showEta', 'true', { fr: 'Temps restant estimé (« ≈ 4 s ») d’après la vitesse réelle', en: 'Estimated time left (“≈ 4 s”) from the real speed' }],
+  ['notifyTitle', 'true', { fr: 'Onglet en arrière-plan : titre « ☕ … prêt ! » et fermeture au retour', en: 'Background tab: “☕ … ready!” tab title, closes when the user comes back' }],
+  ['haptics', 'false', { fr: 'Petite vibration (mobile) quand le café est prêt', en: 'Short vibration (mobile) when the coffee is ready' }],
   ['floatingBeans', 'true', { fr: 'Grains de café flottants en arrière-plan', en: 'Floating coffee beans in the background' }],
   ['lockScroll', 'true', { fr: 'Bloque le défilement de la page', en: 'Locks page scrolling' }],
   ['inline', 'false', { fr: 'Rendu non modal dans container (aperçus, cartes)', en: 'Non-modal rendering inside container (previews, cards)' }],
@@ -151,6 +154,21 @@ ${t({ fr: '// sans instance', en: '// without an instance' })}
 import { brew } from '${PKG}';
 await brew(${en ? 'save' : 'sauvegarder'}(), { drink: 'espresso', delay: 300 });`}
           />
+          <h3>{t({ fr: 'Mode automatique (zéro code)', en: 'Automatic mode (zero code)' })}</h3>
+          <p>
+            {t({
+              fr: 'Une seule ligne au démarrage : chaque fetch() qui dure plus de 300 ms fait couler un café, servi quand toutes les requêtes sont finies.',
+              en: 'One line at startup: every fetch() slower than 300 ms brews a coffee, served once all requests are finished.'
+            })}
+          </p>
+          <CodeBlock
+            title="main.js"
+            code={`const stop = LithaLoader.watchFetch({
+  drink: 'lungo',
+  filter: (url) => url.includes('/api/') ${t({ fr: '// optionnel', en: '// optional' })}
+});
+${t({ fr: '// stop() rend le fetch d’origine', en: '// stop() restores the original fetch' })}`}
+          />
         </section>
 
         <section id="api">
@@ -178,6 +196,7 @@ await brew(${en ? 'save' : 'sauvegarder'}(), { drink: 'espresso', delay: 300 });
           <ul className="plain">
             <li><code>state</code> : <code>'idle' | 'pending' | 'loading' | 'finishing' | 'ready' | 'error'</code></li>
             <li><code>progress</code> : {t({ fr: '0 à 100, ou null en mode indéterminé', en: '0 to 100, or null in indeterminate mode' })}</li>
+            <li><code>eta</code> : {t({ fr: 'secondes restantes estimées (progression réelle), ou null', en: 'estimated seconds left (real progress), or null' })}</li>
             <li><code>isVisible</code> : {t({ fr: 'la modale est-elle affichée', en: 'whether the modal is shown' })}</li>
             <li><code>element</code> : {t({ fr: 'élément hôte (avec son Shadow DOM)', en: 'host element (with its Shadow DOM)' })}</li>
           </ul>

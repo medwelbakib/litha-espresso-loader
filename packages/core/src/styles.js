@@ -70,7 +70,20 @@ h2 { margin: 4px 28px 10px; font-size: 1.1rem; line-height: 1.3; font-weight: 70
 .steam path:nth-child(2) { animation-delay: .8s; }
 .steam path:nth-child(3) { animation-delay: 1.6s; }
 .state-finishing .steam { opacity: .35; }
-.state-ready .steam { opacity: 1; }
+.state-ready .steam { opacity: .45; }
+.wave-g { opacity: 0; transition: opacity .3s; }
+.wave { animation: wave 1.1s linear infinite; }
+.state-ready .wave, .state-error .wave { animation-duration: 3.5s; }
+.bubbles circle { fill: rgba(255,255,255,.6); opacity: 0; transform-box: fill-box; }
+.state-loading .bubbles circle, .state-finishing .bubbles circle { animation: bubble 1.9s ease-in infinite; }
+.bubbles circle:nth-child(2) { animation-delay: .5s; }
+.bubbles circle:nth-child(3) { animation-delay: 1s; }
+.bubbles circle:nth-child(4) { animation-delay: 1.4s; }
+.drops circle { fill: var(--litha-stream, var(--litha-coffee)); opacity: 0; }
+.state-ready .drops circle { animation: drop .55s ease-in .15s 1 both; }
+.state-ready .drops circle:nth-child(2) { animation-delay: .8s; }
+.heart { fill: var(--litha-accent); stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.state-ready .heart { animation: heart 2.4s ease-out .3s both; }
 .beans ellipse { animation: jiggle 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .beans g:nth-child(2n) ellipse { animation-delay: .3s; }
 .state-ready .beans ellipse, .state-error .beans ellipse { animation: none; }
@@ -115,6 +128,23 @@ button:focus-visible { outline: 3px solid var(--litha-accent); outline-offset: 2
 .floating span::after { content: ""; position: absolute; left: 6px; top: 3px; width: 2px; height: 14px; border-radius: 2px; background: rgba(0,0,0,.35); transform: rotate(8deg); }
 
 @keyframes flow { to { stroke-dashoffset: -10; } }
+@keyframes wave { to { transform: translateX(-20px); } }
+@keyframes bubble {
+  0% { opacity: 0; transform: translateY(0); }
+  15% { opacity: .85; }
+  100% { opacity: 0; transform: translateY(calc(var(--rise, 40) * -1px)); }
+}
+@keyframes drop {
+  0% { opacity: 1; transform: translateY(0); }
+  90% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(calc(var(--fall, 40) * 1px)); }
+}
+@keyframes heart {
+  0% { opacity: 0; transform: translateY(0) scale(.3); }
+  25% { opacity: 1; transform: translateY(-14px) scale(1.15); }
+  40% { transform: translateY(-22px) scale(1); }
+  100% { opacity: 0; transform: translateY(-70px) scale(.9); }
+}
 @keyframes blink { 50% { opacity: .35; } }
 @keyframes steam {
   0% { opacity: 0; transform: translateY(6px) scaleY(.7); }
@@ -136,11 +166,13 @@ button:focus-visible { outline: 3px solid var(--litha-accent); outline-offset: 2
 .reduced *, .reduced *::before, .reduced *::after {
   animation: none !important; transition-duration: 0s !important;
 }
-.reduced .floating { display: none; }
+.reduced .floating, .reduced .bubbles, .reduced .drops { display: none; }
+.reduced .heart-g { display: none; }
 .reduced.indeterminate .bar-fill { width: 100%; opacity: .45; }
 @media (prefers-reduced-motion: reduce) {
   .overlay:not(.motion) *, .overlay:not(.motion) *::before, .overlay:not(.motion) *::after { animation: none !important; transition-duration: 0s !important; }
-  .overlay:not(.motion) .floating { display: none; }
+  .overlay:not(.motion) .floating, .overlay:not(.motion) .bubbles, .overlay:not(.motion) .drops { display: none; }
+  .overlay:not(.motion) .heart-g { display: none; }
 }
 @media (forced-colors: active) {
   .bar-fill { background: Highlight; }

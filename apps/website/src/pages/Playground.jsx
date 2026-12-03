@@ -35,6 +35,7 @@ export default function Playground() {
   const [sound, setSound] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [beans, setBeans] = useState(true);
+  const [haptics, setHaptics] = useState(false);
   const [autoClose, setAutoClose] = useState('1500');
   const [dismissible, setDismissible] = useState(false);
   const [state, setState] = useState('idle');
@@ -58,10 +59,11 @@ export default function Playground() {
       theme,
       reducedMotion: reduced ? true : 'auto',
       floatingBeans: beans,
+      haptics,
       autoClose: autoClose === '' ? false : Number(autoClose),
       dismissible
     };
-  }, [drink, lang, title, messages, colors, theme, reduced, beans, autoClose, dismissible]);
+  }, [drink, lang, title, messages, colors, theme, reduced, beans, haptics, autoClose, dismissible]);
 
   const optsRef = useRef(options);
   optsRef.current = options;
@@ -291,6 +293,10 @@ export default function Playground() {
               {t({ fr: 'Grains flottants', en: 'Floating beans' })}
             </label>
             <label className="check">
+              <input type="checkbox" checked={haptics} onChange={(e) => setHaptics(e.target.checked)} />{' '}
+              {t({ fr: 'Vibration (mobile)', en: 'Vibration (mobile)' })}
+            </label>
+            <label className="check">
               <input type="checkbox" checked={dismissible} onChange={(e) => setDismissible(e.target.checked)} />{' '}
               {t({ fr: 'Fermable pendant le chargement', en: 'Closable while loading' })}
             </label>
@@ -382,6 +388,7 @@ function buildSnippets(o, sound, mode, progress, siteLang, t) {
   if (o.theme !== 'auto') opts.theme = o.theme;
   if (o.reducedMotion === true) opts.reducedMotion = true;
   if (!o.floatingBeans) opts.floatingBeans = false;
+  if (o.haptics) opts.haptics = true;
   if (o.autoClose !== 1500) opts.autoClose = o.autoClose;
   if (o.dismissible) opts.dismissible = true;
   if (sound) opts.sound = true;

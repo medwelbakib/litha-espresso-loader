@@ -321,3 +321,96 @@ describe('Web Component <litha-loader>', () => {
     el.loader.destroy();
   });
 });
+
+describe('effets et confort (v1.1)', () => {
+  it('surface ondulée et cœur de vapeur présents', () => {
+    const l = track(make()).show({ progress: 50 });
+    expect(q(l, '.wave')).not.toBeNull();
+    expect(q(l, '.bubbles circle')).not.toBeNull();
+    expect(q(l, '.heart')).not.toBeNull();
+  });
+
+  it('estime le temps restant à partir de la vitesse réelle', async () => {
+    const l = track(make()).show({ progress: 0 });
+    l.setProgress(10);
+    await wait(100);
+    l.setProgress(20);
+    await wait(100);
+    l.setProgress(30);
+    expect(l.eta).toBeGreaterThan(0.2);
+    expect(l.eta).toBeLessThan(3);
+    await wait(40);
+    expect(q(l, '.pct').textContent).toMatch(/30 %/);
+  });
+
+  it('pas d’estimation en mode indéterminé', () => {
+    const l = track(make()).show();
+    expect(l.eta).toBeNull();
+  });
+
+  it('onglet caché : titre « prêt » puis fermeture au retour', async () => {
+    const hiddenSpy = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    document.title = 'Mon app';
+    const l = track(make({ autoClose: 0 })).show();
+    await l.done();
+    expect(document.title).toBe('☕ Votre espresso est prêt !');
+    await wait(20);
+    expect(l.state).toBe('ready'); // pas fermé tant que l'onglet est caché
+    hiddenSpy.mockReturnValue(false);
+    document.dispatchEvent(new Event('visibilitychange'));
+    await wait(20);
+    expect(document.title).toBe('Mon app');
+    expect(l.state).toBe('idle');
+    hiddenSpy.mockRestore();
+  });
+
+  it('vibration seulement si haptics', async () => {
+    const vibrate = vi.fn();
+    navigator.vibrate = vibrate;
+    const a = track(make({ autoClose: false })).show();
+    await a.done();
+    expect(vibrate).not.toHaveBeenCalled();
+    const b = track(make({ autoClose: false, haptics: true })).show();
+    await b.done();
+    expect(vibrate).toHaveBeenCalled();
+    delete navigator.vibrate;
+  });
+});
+
+describe('LithaLoader.watchFetch', () => {
+  it('affiche le loader pour une requête lente puis le ferme', async () => {
+    const original = window.fetch;
+    window.fetch = () => wait(80).then(() => new Response('ok'));
+    const stop = LithaLoader.watchFetch({ delay: 20, autoClose: 0, reducedMotion: true });
+    const p = fetch('/api/slow');
+    await wait(40);
+    expect(stop.loader.isVisible).toBe(true);
+    await p;
+    await wait(30);
+    expect(stop.loader.isVisible).toBe(false);
+    stop();
+    expect(window.fetch).not.toBe(undefined);
+    window.fetch = original;
+  });
+
+  it('requête rapide : rien ne s’affiche ; filter ignore certaines URL', async () => {
+    const original = window.fetch;
+    window.fetch = () => wait(60).then(() => new Response('ok'));
+    const onShow = vi.fn();
+    const stop = LithaLoader.watchFetch({ delay: 200, reducedMotion: true, onShow, filter: (url) => !url.includes('/ping') });
+    await fetch('/api/fast');
+    await fetch('/ping');
+    await wait(250);
+    expect(onShow).not.toHaveBeenCalled();
+    stop();
+    window.fetch = original;
+  });
+
+  it('stop() restaure fetch', () => {
+    const original = window.fetch;
+    const stop = LithaLoader.watchFetch();
+    expect(window.fetch).not.toBe(original);
+    stop();
+    expect(window.fetch).toBe(original);
+  });
+});
