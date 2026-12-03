@@ -14,7 +14,9 @@ Réalisé pour le défi **« Litha Coffee Loading »** de la Nuit de l'Info, pro
 - Respecte `prefers-reduced-motion`, `prefers-color-scheme` et `forced-colors`. Responsive.
 - ~11 ko gzip, boucle d'animation arrêtée dès que rien ne bouge. Types TypeScript inclus. Testé (Vitest).
 
-**Démo en ligne :** https://caffesite.vercel.app
+**Site, Playground et documentation :** https://litha-coffee-loader.vercel.app  
+**Code source :** https://github.com/medwelbakib/litha-espresso-loader  
+**Site d'exemple :** https://caffesite.vercel.app
 
 ---
 

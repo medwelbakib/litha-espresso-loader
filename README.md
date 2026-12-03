@@ -8,7 +8,7 @@ Monorepo contenant :
 | Dossier | Contenu | Publication |
 | --- | --- | --- |
 | [`packages/core`](packages/core) | La bibliothèque `litha-espresso-loader` (Vanilla JS, Web Component, wrappers React / Vue) | [npm](https://www.npmjs.com/package/litha-espresso-loader) |
-| [`apps/website`](apps/website) | Site React + Vite : accueil, Playground, documentation, installation, exemples | Vercel |
+| [`apps/website`](apps/website) | Site React + Vite : accueil, Playground, documentation, installation, exemples | [litha-coffee-loader.vercel.app](https://litha-coffee-loader.vercel.app) |
 
 Le site d'exemple « Pause Café », qui consomme le paquet depuis npm, est en ligne : https://caffesite.vercel.app
 
