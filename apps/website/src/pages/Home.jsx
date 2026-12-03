@@ -17,7 +17,7 @@ const FEATURES = [
   ['🔊', { fr: 'Ambiance sonore', en: 'Sound effects' }, { fr: 'Écoulement et « ding » synthétisés en Web Audio, désactivés par défaut, aucun fichier à charger.', en: 'Pouring sound and “ding” synthesised with Web Audio, off by default, no file to download.' }],
   ['😄', { fr: 'Messages drôles', en: 'Funny messages' }, { fr: '« Le voilier-cargo accoste avec vos données… » : FR et EN inclus, ou vos propres messages.', en: '“The sailing cargo ship is docking with your data…”: FR and EN built in, or bring your own.' }],
   ['📱', { fr: 'Responsive', en: 'Responsive' }, { fr: 'S’adapte aux petits écrans et aux fenêtres basses ; boutons ≥ 40 px pour le tactile.', en: 'Adapts to small screens and short windows; buttons ≥ 40 px for touch.' }],
-  ['🧪', { fr: 'Testé', en: 'Tested' }, { fr: 'Tests automatisés Vitest (34 tests), types TypeScript fournis.', en: 'Automated Vitest tests (34 tests), TypeScript types included.' }]
+  ['🧪', { fr: 'Testé', en: 'Tested' }, { fr: 'Tests automatisés Vitest (37 tests), types TypeScript fournis.', en: 'Automated Vitest tests (37 tests), TypeScript types included.' }]
 ];
 
 export default function Home() {
