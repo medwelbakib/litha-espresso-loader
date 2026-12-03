@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useLang } from '../i18n.jsx';
 import { LithaLoader } from 'litha-espresso-loader';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -9,6 +10,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
  */
 export default function LiveMachine({ drinks = ['cappuccino', 'espresso', 'latte', 'lungo', 'chocolate'], height = 470 }) {
   const box = useRef(null);
+  const loaderRef = useRef(null);
+  const { lang } = useLang();
+  const langRef = useRef(lang);
+  langRef.current = lang;
 
   useEffect(() => {
     let stopped = false;
@@ -20,8 +25,10 @@ export default function LiveMachine({ drinks = ['cappuccino', 'espresso', 'latte
       floatingBeans: false,
       autoClose: 1300,
       messageInterval: 2600,
-      colors: { backdrop: 'transparent' }
+      colors: { backdrop: 'transparent' },
+      lang: langRef.current
     });
+    loaderRef.current = loader;
 
     (async () => {
       for (let i = 0; !stopped; i++) {
@@ -46,6 +53,10 @@ export default function LiveMachine({ drinks = ['cappuccino', 'espresso', 'latte
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    loaderRef.current?.update({ lang });
+  }, [lang]);
 
   return <div className="live-machine" ref={box} style={{ height }} aria-hidden="true" />;
 }

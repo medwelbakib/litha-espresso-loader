@@ -1,79 +1,83 @@
 import { Link } from 'react-router-dom';
 import CodeBlock from '../components/CodeBlock.jsx';
+import { useLang } from '../i18n.jsx';
 import { PKG } from '../data/site.js';
 
 const SECTIONS = [
-  ['demarrage', 'Démarrage rapide'],
-  ['modes', 'Modes de chargement'],
-  ['api', 'Méthodes'],
-  ['proprietes', 'Propriétés'],
-  ['options', 'Options'],
-  ['evenements', 'Événements'],
-  ['boissons', 'Boissons'],
-  ['theme', 'Couleurs et thème'],
-  ['web-component', 'Web Component'],
-  ['accessibilite', 'Accessibilité'],
-  ['performances', 'Performances']
+  ['demarrage', { fr: 'Démarrage rapide', en: 'Quick start' }],
+  ['modes', { fr: 'Modes de chargement', en: 'Loading modes' }],
+  ['api', { fr: 'Méthodes', en: 'Methods' }],
+  ['proprietes', { fr: 'Propriétés', en: 'Properties' }],
+  ['options', { fr: 'Options', en: 'Options' }],
+  ['evenements', { fr: 'Événements', en: 'Events' }],
+  ['boissons', { fr: 'Boissons', en: 'Drinks' }],
+  ['theme', { fr: 'Couleurs et thème', en: 'Colours and theme' }],
+  ['web-component', { fr: 'Web Component', en: 'Web Component' }],
+  ['accessibilite', { fr: 'Accessibilité', en: 'Accessibility' }],
+  ['performances', { fr: 'Performances', en: 'Performance' }]
 ];
 
 const METHODS = [
-  ['show({ progress? })', 'this', 'Ouvre le loader. Sans progress : mode indéterminé.'],
-  ['setProgress(value)', 'this', 'Progression réelle de 0 à 100. Ouvre le loader s’il est fermé.'],
-  ['setIndeterminate()', 'this', 'Repasse en mode indéterminé à partir du niveau actuel.'],
-  ['done(message?)', 'Promise<void>', 'Finit de remplir le verre puis affiche « prêt ». Résolue quand le café est prêt.'],
-  ['fail(message?)', 'this', 'État d’erreur : écoulement arrêté, la modale devient fermable.'],
-  ['hide()', 'Promise<void>', 'Ferme immédiatement (résolue à la fin du fondu).'],
-  ['track(promise | fn, { hideOnError? })', 'Promise<T>', 'show() → attend → done() ou fail(). Renvoie le résultat.'],
-  ['fetch(url, init?)', 'Promise<Response>', 'fetch() avec progression réelle lue dans le flux (Content-Length).'],
-  ['setMessage(text)', 'this', 'Remplace le message en cours.'],
-  ['setDrink(drink)', 'this', 'Change de boisson, même pendant le remplissage.'],
-  ['setSound(on)', 'this', 'Active ou coupe le son.'],
-  ['update(options)', 'this', 'Met à jour n’importe quelle option à chaud.'],
-  ['on(event, fn) / off(event, fn)', '() => void', 'Abonnement aux événements ; on() renvoie la fonction de désabonnement.'],
-  ['destroy()', 'void', 'Supprime DOM, timers, écouteurs et contexte audio.']
+  ['show({ progress? })', 'this', { fr: 'Ouvre le loader. Sans progress : mode indéterminé.', en: 'Opens the loader. Without progress: indeterminate mode.' }],
+  ['setProgress(value)', 'this', { fr: 'Progression réelle de 0 à 100. Ouvre le loader s’il est fermé.', en: 'Real progress from 0 to 100. Opens the loader if closed.' }],
+  ['setIndeterminate()', 'this', { fr: 'Repasse en mode indéterminé à partir du niveau actuel.', en: 'Goes back to indeterminate mode from the current level.' }],
+  ['done(message?)', 'Promise<void>', { fr: 'Finit de remplir le verre puis affiche « prêt ». Résolue quand le café est prêt.', en: 'Finishes filling the glass, then shows “ready”. Resolves when the coffee is ready.' }],
+  ['fail(message?)', 'this', { fr: 'État d’erreur : écoulement arrêté, la modale devient fermable.', en: 'Error state: the flow stops and the modal becomes closable.' }],
+  ['hide()', 'Promise<void>', { fr: 'Ferme immédiatement (résolue à la fin du fondu).', en: 'Closes immediately (resolves when the fade ends).' }],
+  ['track(promise | fn, { hideOnError? })', 'Promise<T>', { fr: 'show() → attend → done() ou fail(). Renvoie le résultat.', en: 'show() → wait → done() or fail(). Returns the result.' }],
+  ['fetch(url, init?)', 'Promise<Response>', { fr: 'fetch() avec progression réelle lue dans le flux (Content-Length).', en: 'fetch() with real progress read from the stream (Content-Length).' }],
+  ['setMessage(text)', 'this', { fr: 'Remplace le message en cours.', en: 'Replaces the current message.' }],
+  ['setDrink(drink)', 'this', { fr: 'Change de boisson, même pendant le remplissage.', en: 'Changes the drink, even while filling.' }],
+  ['setSound(on)', 'this', { fr: 'Active ou coupe le son.', en: 'Turns sound on or off.' }],
+  ['update(options)', 'this', { fr: 'Met à jour n’importe quelle option à chaud.', en: 'Updates any option on the fly.' }],
+  ['on(event, fn) / off(event, fn)', '() => void', { fr: 'Abonnement aux événements ; on() renvoie la fonction de désabonnement.', en: 'Event subscription; on() returns the unsubscribe function.' }],
+  ['destroy()', 'void', { fr: 'Supprime DOM, timers, écouteurs et contexte audio.', en: 'Removes DOM, timers, listeners and audio context.' }]
 ];
 
 const OPTIONS = [
-  ['drink', "'espresso'", "'espresso' | 'lungo' | 'cappuccino' | 'latte' | 'chocolate' | objet boisson"],
-  ['lang', "'fr'", "'fr' | 'en' : textes et messages par défaut"],
-  ['title', 'null', 'Titre pendant le chargement (généré sinon)'],
-  ['readyTitle', 'null', 'Titre quand le café est prêt'],
-  ['messages', 'null', 'Tableau de messages rotatifs ; false = aucun ; null = humour par défaut'],
-  ['messageInterval', '3500', 'Durée d’affichage de chaque message (ms)'],
-  ['colors', '{}', 'Couleurs : primary, primaryDark, accent, coffee, crema, milk, foam, chocolate, bean, steam, surface, text, muted, backdrop, font'],
-  ['theme', "'auto'", "'auto' | 'light' | 'dark'"],
-  ['sound', 'false', 'Son actif au départ'],
-  ['soundToggle', 'true', 'Affiche le bouton son'],
-  ['autoClose', '1500', 'Fermeture N ms après « prêt » ; false = attendre le bouton « Déguster »'],
-  ['dismissible', 'false', 'Échap et bouton fermer disponibles pendant le chargement'],
-  ['delay', '0', 'N’affiche rien si le chargement finit avant N ms (anti-flash)'],
-  ['indeterminateDuration', '6000', 'Vitesse du remplissage indéterminé (constante de temps, ms)'],
-  ['reducedMotion', "'auto'", "'auto' (suit le système) | true | false"],
-  ['floatingBeans', 'true', 'Grains de café flottants en arrière-plan'],
-  ['lockScroll', 'true', 'Bloque le défilement de la page'],
-  ['inline', 'false', 'Rendu non modal dans container (aperçus, cartes)'],
-  ['container', 'document.body', 'Élément parent'],
-  ['zIndex', '2147483000', 'Niveau d’empilement de la modale'],
-  ['onShow, onProgress, onReady, onError, onHide', '—', 'Raccourcis vers les événements']
+  ['drink', "'espresso'", { fr: "'espresso' | 'lungo' | 'cappuccino' | 'latte' | 'chocolate' | objet boisson", en: "'espresso' | 'lungo' | 'cappuccino' | 'latte' | 'chocolate' | drink object" }],
+  ['lang', "'fr'", { fr: "'fr' | 'en' : textes et messages par défaut", en: "'fr' | 'en': default texts and messages" }],
+  ['title', 'null', { fr: 'Titre pendant le chargement (généré sinon)', en: 'Title while loading (generated otherwise)' }],
+  ['readyTitle', 'null', { fr: 'Titre quand le café est prêt', en: 'Title when the coffee is ready' }],
+  ['messages', 'null', { fr: 'Tableau de messages rotatifs ; false = aucun ; null = humour par défaut', en: 'Array of rotating messages; false = none; null = default jokes' }],
+  ['messageInterval', '3500', { fr: 'Durée d’affichage de chaque message (ms)', en: 'How long each message is shown (ms)' }],
+  ['colors', '{}', { fr: 'Couleurs : primary, primaryDark, accent, coffee, crema, milk, foam, chocolate, bean, steam, surface, text, muted, backdrop, font', en: 'Colours: primary, primaryDark, accent, coffee, crema, milk, foam, chocolate, bean, steam, surface, text, muted, backdrop, font' }],
+  ['theme', "'auto'", { fr: "'auto' | 'light' | 'dark'", en: "'auto' | 'light' | 'dark'" }],
+  ['sound', 'false', { fr: 'Son actif au départ', en: 'Sound on at start' }],
+  ['soundToggle', 'true', { fr: 'Affiche le bouton son', en: 'Shows the sound button' }],
+  ['autoClose', '1500', { fr: 'Fermeture N ms après « prêt » ; false = attendre le bouton « Déguster »', en: 'Closes N ms after “ready”; false = wait for the “Enjoy” button' }],
+  ['dismissible', 'false', { fr: 'Échap et bouton fermer disponibles pendant le chargement', en: 'Escape and close button available while loading' }],
+  ['delay', '0', { fr: 'N’affiche rien si le chargement finit avant N ms (anti-flash)', en: 'Shows nothing if loading ends within N ms (no flash)' }],
+  ['indeterminateDuration', '6000', { fr: 'Vitesse du remplissage indéterminé (constante de temps, ms)', en: 'Indeterminate fill speed (time constant, ms)' }],
+  ['reducedMotion', "'auto'", { fr: "'auto' (suit le système) | true | false", en: "'auto' (follows the system) | true | false" }],
+  ['floatingBeans', 'true', { fr: 'Grains de café flottants en arrière-plan', en: 'Floating coffee beans in the background' }],
+  ['lockScroll', 'true', { fr: 'Bloque le défilement de la page', en: 'Locks page scrolling' }],
+  ['inline', 'false', { fr: 'Rendu non modal dans container (aperçus, cartes)', en: 'Non-modal rendering inside container (previews, cards)' }],
+  ['container', 'document.body', { fr: 'Élément parent', en: 'Parent element' }],
+  ['zIndex', '2147483000', { fr: 'Niveau d’empilement de la modale', en: 'Modal stacking level' }],
+  ['onShow, onProgress, onReady, onError, onHide', '—', { fr: 'Raccourcis vers les événements', en: 'Shortcuts to the events' }]
 ];
 
 const EVENTS = [
-  ['show', 'La modale apparaît (après l’éventuel delay).'],
-  ['progress', 'Nouvelle progression : { progress }.'],
-  ['ready', 'Le verre est plein, le café est prêt.'],
-  ['error', 'fail() a été appelé : { message }.'],
-  ['hide', 'La modale a disparu (focus rendu à la page).']
+  ['show', { fr: 'La modale apparaît (après l’éventuel delay).', en: 'The modal appears (after any delay).' }],
+  ['progress', { fr: 'Nouvelle progression : { progress }.', en: 'New progress: { progress }.' }],
+  ['ready', { fr: 'Le verre est plein, le café est prêt.', en: 'The glass is full, the coffee is ready.' }],
+  ['error', { fr: 'fail() a été appelé : { message }.', en: 'fail() was called: { message }.' }],
+  ['hide', { fr: 'La modale a disparu (focus rendu à la page).', en: 'The modal is gone (focus returned to the page).' }]
 ];
 
 export default function Docs() {
+  const { lang, t } = useLang();
+  const en = lang === 'en';
+
   return (
     <div className="wrap docs">
-      <aside className="docs-nav" aria-label="Sommaire de la documentation">
-        <p className="footer-title">Sommaire</p>
+      <aside className="docs-nav" aria-label={t({ fr: 'Sommaire de la documentation', en: 'Documentation contents' })}>
+        <p className="footer-title">{t({ fr: 'Sommaire', en: 'Contents' })}</p>
         <ol>
           {SECTIONS.map(([id, label]) => (
             <li key={id}>
-              <a href={`#${id}`}>{label}</a>
+              <a href={`#${id}`}>{t(label)}</a>
             </li>
           ))}
         </ol>
@@ -82,40 +86,49 @@ export default function Docs() {
       <article className="docs-body">
         <header className="page-head compact">
           <p className="kicker">Documentation</p>
-          <h1>Guide du barista développeur</h1>
+          <h1>{t({ fr: 'Guide du barista développeur', en: 'The developer barista’s guide' })}</h1>
           <p className="lead">
-            Tout sur <code>{PKG}</code> : API, options, événements, accessibilité. Pour l'installation dans chaque
-            framework, voir <Link to="/installation">Installation</Link>.
+            {t({ fr: 'Tout sur ', en: 'Everything about ' })}
+            <code>{PKG}</code>
+            {t({
+              fr: " : API, options, événements, accessibilité. Pour l'installation dans chaque framework, voir ",
+              en: ': API, options, events, accessibility. For setup in each framework, see '
+            })}
+            <Link to="/installation">Installation</Link>.
           </p>
         </header>
 
         <section id="demarrage">
-          <h2>Démarrage rapide</h2>
-          <CodeBlock lang="bash" title="Terminal" code={`npm install ${PKG}`} />
+          <h2>{t(SECTIONS[0][1])}</h2>
+          <CodeBlock lang="bash" title={t({ fr: 'Terminal', en: 'Terminal' })} code={`npm install ${PKG}`} />
           <CodeBlock
             title="main.js"
             code={`import { LithaLoader } from '${PKG}';
 
-const loader = new LithaLoader({ drink: 'cappuccino' });
+const loader = new LithaLoader({ drink: 'cappuccino'${en ? ", lang: 'en'" : ''} });
 
 loader.show();
-await chargerMesDonnees();
+await ${en ? 'loadMyData' : 'chargerMesDonnees'}();
 await loader.done();`}
           />
           <p>
-            Un seul objet <code>LithaLoader</code> peut être réutilisé autant de fois que nécessaire : le DOM est créé à la
-            première ouverture puis recyclé.
+            {t({
+              fr: 'Un seul objet LithaLoader peut être réutilisé autant de fois que nécessaire : le DOM est créé à la première ouverture puis recyclé.',
+              en: 'A single LithaLoader object can be reused as often as needed: the DOM is created on first open, then recycled.'
+            })}
           </p>
         </section>
 
         <section id="modes">
-          <h2>Modes de chargement</h2>
-          <h3>Durée indéterminée</h3>
+          <h2>{t(SECTIONS[1][1])}</h2>
+          <h3>{t({ fr: 'Durée indéterminée', en: 'Unknown duration' })}</h3>
           <p>
-            Le verre se remplit selon une courbe qui ralentit et plafonne à 90 % : il ne déborde jamais, même si le
-            chargement dure. <code>done()</code> termine le remplissage.
+            {t({
+              fr: 'Le verre se remplit selon une courbe qui ralentit et plafonne à 90 % : il ne déborde jamais, même si le chargement dure. done() termine le remplissage.',
+              en: 'The glass fills along a curve that slows down and caps at 90 %: it never overflows, however long loading takes. done() finishes the fill.'
+            })}
           </p>
-          <h3>Progression réelle</h3>
+          <h3>{t({ fr: 'Progression réelle', en: 'Real progress' })}</h3>
           <CodeBlock
             title="upload.js"
             code={`const loader = new LithaLoader({ drink: 'lungo' });
@@ -123,33 +136,37 @@ loader.show({ progress: 0 });
 
 xhr.upload.onprogress = (e) => loader.setProgress((e.loaded / e.total) * 100);
 xhr.onload = () => loader.done();
-xhr.onerror = () => loader.fail('Envoi impossible');`}
+xhr.onerror = () => loader.fail('${t({ fr: 'Envoi impossible', en: 'Upload failed' })}');`}
           />
-          <h3>En une ligne</h3>
+          <h3>{t({ fr: 'En une ligne', en: 'In one line' })}</h3>
           <CodeBlock
             title="track.js"
-            code={`// promesse : show → done (ou fail si elle échoue)
+            code={`${t({ fr: '// promesse : show → done (ou fail si elle échoue)', en: '// promise: show → done (or fail if it rejects)' })}
 const users = await loader.track(fetch('/api/users').then(r => r.json()));
 
-// téléchargement avec progression réelle
-const res = await loader.fetch('/exports/rapport.pdf');
+${t({ fr: '// téléchargement avec progression réelle', en: '// download with real progress' })}
+const res = await loader.fetch('/exports/${en ? 'report' : 'rapport'}.pdf');
 
-// sans instance
+${t({ fr: '// sans instance', en: '// without an instance' })}
 import { brew } from '${PKG}';
-await brew(sauvegarder(), { drink: 'espresso', delay: 300 });`}
+await brew(${en ? 'save' : 'sauvegarder'}(), { drink: 'espresso', delay: 300 });`}
           />
         </section>
 
         <section id="api">
-          <h2>Méthodes</h2>
+          <h2>{t(SECTIONS[2][1])}</h2>
           <div className="table-wrap">
             <table>
               <thead>
-                <tr><th scope="col">Méthode</th><th scope="col">Retour</th><th scope="col">Description</th></tr>
+                <tr>
+                  <th scope="col">{t({ fr: 'Méthode', en: 'Method' })}</th>
+                  <th scope="col">{t({ fr: 'Retour', en: 'Returns' })}</th>
+                  <th scope="col">Description</th>
+                </tr>
               </thead>
               <tbody>
                 {METHODS.map(([m, r, d]) => (
-                  <tr key={m}><td><code>{m}</code></td><td><code>{r}</code></td><td>{d}</td></tr>
+                  <tr key={m}><td><code>{m}</code></td><td><code>{r}</code></td><td>{t(d)}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -157,25 +174,29 @@ await brew(sauvegarder(), { drink: 'espresso', delay: 300 });`}
         </section>
 
         <section id="proprietes">
-          <h2>Propriétés</h2>
+          <h2>{t(SECTIONS[3][1])}</h2>
           <ul className="plain">
             <li><code>state</code> : <code>'idle' | 'pending' | 'loading' | 'finishing' | 'ready' | 'error'</code></li>
-            <li><code>progress</code> : 0 à 100, ou <code>null</code> en mode indéterminé</li>
-            <li><code>isVisible</code> : la modale est-elle affichée</li>
-            <li><code>element</code> : élément hôte (avec son Shadow DOM)</li>
+            <li><code>progress</code> : {t({ fr: '0 à 100, ou null en mode indéterminé', en: '0 to 100, or null in indeterminate mode' })}</li>
+            <li><code>isVisible</code> : {t({ fr: 'la modale est-elle affichée', en: 'whether the modal is shown' })}</li>
+            <li><code>element</code> : {t({ fr: 'élément hôte (avec son Shadow DOM)', en: 'host element (with its Shadow DOM)' })}</li>
           </ul>
         </section>
 
         <section id="options">
-          <h2>Options</h2>
+          <h2>{t(SECTIONS[4][1])}</h2>
           <div className="table-wrap">
             <table>
               <thead>
-                <tr><th scope="col">Option</th><th scope="col">Défaut</th><th scope="col">Description</th></tr>
+                <tr>
+                  <th scope="col">Option</th>
+                  <th scope="col">{t({ fr: 'Défaut', en: 'Default' })}</th>
+                  <th scope="col">Description</th>
+                </tr>
               </thead>
               <tbody>
                 {OPTIONS.map(([o, d, desc]) => (
-                  <tr key={o}><td><code>{o}</code></td><td><code>{d}</code></td><td>{desc}</td></tr>
+                  <tr key={o}><td><code>{o}</code></td><td><code>{d}</code></td><td>{t(desc)}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -183,52 +204,59 @@ await brew(sauvegarder(), { drink: 'espresso', delay: 300 });`}
         </section>
 
         <section id="evenements">
-          <h2>Événements</h2>
+          <h2>{t(SECTIONS[5][1])}</h2>
           <div className="table-wrap">
             <table>
-              <thead><tr><th scope="col">Événement</th><th scope="col">Quand</th></tr></thead>
+              <thead>
+                <tr>
+                  <th scope="col">{t({ fr: 'Événement', en: 'Event' })}</th>
+                  <th scope="col">{t({ fr: 'Quand', en: 'When' })}</th>
+                </tr>
+              </thead>
               <tbody>
                 {EVENTS.map(([e, d]) => (
-                  <tr key={e}><td><code>{e}</code></td><td>{d}</td></tr>
+                  <tr key={e}><td><code>{e}</code></td><td>{t(d)}</td></tr>
                 ))}
               </tbody>
             </table>
           </div>
           <CodeBlock
             title="events.js"
-            code={`const off = loader.on('ready', () => console.log('☕ prêt'));
-loader.on('hide', () => router.push('/tableau-de-bord'));
-off(); // désabonnement`}
+            code={`const off = loader.on('ready', () => console.log('☕ ${t({ fr: 'prêt', en: 'ready' })}'));
+loader.on('hide', () => router.push('/dashboard'));
+off(); ${t({ fr: '// désabonnement', en: '// unsubscribe' })}`}
           />
         </section>
 
         <section id="boissons">
-          <h2>Boissons</h2>
+          <h2>{t(SECTIONS[6][1])}</h2>
           <p>
-            Cinq boissons intégrées : <code>espresso</code> (petit verre + crema), <code>lungo</code>,{' '}
-            <code>cappuccino</code> (café, lait, mousse), <code>latte</code> (lait, café, mousse) et{' '}
-            <code>chocolate</code>. Le filet qui coule prend la couleur de la couche en cours. Vous pouvez aussi créer la
-            vôtre :
+            {t({
+              fr: 'Cinq boissons intégrées : espresso (petit verre + crema), lungo, cappuccino (café, lait, mousse), latte (lait, café, mousse) et chocolate. Le filet qui coule prend la couleur de la couche en cours. Vous pouvez aussi créer la vôtre :',
+              en: 'Five built-in drinks: espresso (small glass + crema), lungo, cappuccino (coffee, milk, foam), latte (milk, coffee, foam) and chocolate. The pouring stream takes the colour of the current layer. You can also create your own:'
+            })}
           </p>
           <CodeBlock
             title="matcha.js"
             code={`loader.setDrink({
-  name: 'thé matcha',
+  name: '${t({ fr: 'thé matcha', en: 'matcha tea' })}',
   glass: 'tall',                      // 'short' | 'tall'
   crema: false,
   layers: [
-    { color: '#7fb446', portion: 0.8 }, // couleur CSS…
-    { color: 'foam', portion: 0.2 }     // …ou couleur du thème
+    { color: '#7fb446', portion: 0.8 }, ${t({ fr: '// couleur CSS…', en: '// CSS colour…' })}
+    { color: 'foam', portion: 0.2 }     ${t({ fr: '// …ou couleur du thème', en: '// …or theme colour' })}
   ]
 });`}
           />
         </section>
 
         <section id="theme">
-          <h2>Couleurs et thème</h2>
+          <h2>{t(SECTIONS[7][1])}</h2>
           <p>
-            Les couleurs sont des variables CSS appliquées dans un Shadow DOM : vos styles ne perturbent pas le loader, et
-            inversement. Le thème sombre suit <code>prefers-color-scheme</code> sauf si <code>theme</code> est forcé.
+            {t({
+              fr: 'Les couleurs sont des variables CSS appliquées dans un Shadow DOM : vos styles ne perturbent pas le loader, et inversement. Le thème sombre suit prefers-color-scheme sauf si theme est forcé.',
+              en: 'Colours are CSS variables applied inside a Shadow DOM: your styles don’t affect the loader, and vice versa. The dark theme follows prefers-color-scheme unless theme is forced.'
+            })}
           </p>
           <CodeBlock
             title="theme.js"
@@ -241,52 +269,53 @@ off(); // désabonnement`}
 });`}
           />
           <p>
-            Les parties exposées se stylent avec <code>::part()</code> : <code>overlay</code>, <code>card</code>,{' '}
-            <code>title</code>, <code>progress</code>, <code>message</code>, <code>enjoy-button</code>,{' '}
-            <code>sound-button</code>, <code>close-button</code>.
+            {t({ fr: 'Les parties exposées se stylent avec ', en: 'Exposed parts can be styled with ' })}
+            <code>::part()</code> : <code>overlay</code>, <code>card</code>, <code>title</code>, <code>progress</code>,{' '}
+            <code>message</code>, <code>enjoy-button</code>, <code>sound-button</code>, <code>close-button</code>.
           </p>
           <CodeBlock lang="css" title="styles.css" code={`[data-litha-loader]::part(card) {\n  border-radius: 8px;\n}`} />
         </section>
 
         <section id="web-component">
-          <h2>Web Component</h2>
+          <h2>{t(SECTIONS[8][1])}</h2>
           <CodeBlock
             lang="html"
             title="index.html"
             code={`<script type="module">import '${PKG}/element';</script>
 
-<litha-loader open drink="lungo" progress="40" lang="fr" auto-close="1500"></litha-loader>`}
+<litha-loader open drink="lungo" progress="40" lang="${lang}" auto-close="1500"></litha-loader>`}
           />
           <p>
-            Attributs : <code>open</code>, <code>progress</code> (absent = indéterminé), <code>done</code>,{' '}
-            <code>drink</code>, <code>lang</code>, <code>title</code>, <code>theme</code>, <code>auto-close</code>,{' '}
-            <code>dismissible</code>. Événements DOM : <code>litha-show</code>, <code>litha-progress</code>,{' '}
-            <code>litha-ready</code>, <code>litha-error</code>, <code>litha-hide</code>. La propriété JS{' '}
-            <code>options</code> accepte le reste (couleurs, messages…).
+            {t({ fr: 'Attributs : ', en: 'Attributes: ' })}
+            <code>open</code>, <code>progress</code> ({t({ fr: 'absent = indéterminé', en: 'absent = indeterminate' })}), <code>done</code>,{' '}
+            <code>drink</code>, <code>lang</code>, <code>title</code>, <code>theme</code>, <code>auto-close</code>, <code>dismissible</code>.{' '}
+            {t({ fr: 'Événements DOM : ', en: 'DOM events: ' })}
+            <code>litha-show</code>, <code>litha-progress</code>, <code>litha-ready</code>, <code>litha-error</code>, <code>litha-hide</code>.{' '}
+            {t({ fr: 'La propriété JS options accepte le reste (couleurs, messages…).', en: 'The JS options property takes the rest (colours, messages…).' })}
           </p>
         </section>
 
         <section id="accessibilite">
-          <h2>Accessibilité</h2>
+          <h2>{t(SECTIONS[9][1])}</h2>
           <ul className="plain">
-            <li><code>role="dialog"</code>, <code>aria-modal</code>, titre et message reliés par <code>aria-labelledby</code> / <code>aria-describedby</code>.</li>
-            <li><code>role="progressbar"</code> avec <code>aria-valuenow</code> en mode réel, <code>aria-valuetext</code> en mode indéterminé, <code>aria-busy</code> pendant le chargement.</li>
-            <li>Région <code>role="status"</code> qui annonce le début et la fin, sans réciter chaque message drôle.</li>
-            <li>Focus placé dans la modale, piégé (Tab / Maj + Tab), puis rendu à l'élément d'origine.</li>
-            <li>Échap ferme quand c'est prêt (ou toujours avec <code>dismissible</code>).</li>
-            <li><code>prefers-reduced-motion</code> : aucune animation, le verre suit directement la progression.</li>
-            <li>Support <code>forced-colors</code> (contraste élevé Windows) et thème sombre.</li>
+            <li>{t({ fr: 'role="dialog", aria-modal, titre et message reliés par aria-labelledby / aria-describedby.', en: 'role="dialog", aria-modal, title and message linked with aria-labelledby / aria-describedby.' })}</li>
+            <li>{t({ fr: 'role="progressbar" avec aria-valuenow en mode réel, aria-valuetext en mode indéterminé, aria-busy pendant le chargement.', en: 'role="progressbar" with aria-valuenow in real mode, aria-valuetext in indeterminate mode, aria-busy while loading.' })}</li>
+            <li>{t({ fr: 'Région role="status" qui annonce le début et la fin, sans réciter chaque message drôle.', en: 'A role="status" region announces start and end, without reading out every joke.' })}</li>
+            <li>{t({ fr: "Focus placé dans la modale, piégé (Tab / Maj + Tab), puis rendu à l'élément d'origine.", en: 'Focus moves into the modal, is trapped (Tab / Shift + Tab), then returned to the original element.' })}</li>
+            <li>{t({ fr: "Échap ferme quand c'est prêt (ou toujours avec dismissible).", en: 'Escape closes once ready (or always with dismissible).' })}</li>
+            <li>{t({ fr: 'prefers-reduced-motion : aucune animation, le verre suit directement la progression.', en: 'prefers-reduced-motion: no animation, the glass follows progress directly.' })}</li>
+            <li>{t({ fr: 'Support forced-colors (contraste élevé Windows) et thème sombre.', en: 'Supports forced-colors (Windows high contrast) and dark theme.' })}</li>
           </ul>
         </section>
 
         <section id="performances">
-          <h2>Performances</h2>
+          <h2>{t(SECTIONS[10][1])}</h2>
           <ul className="plain">
-            <li>≈ 11 ko gzip, zéro dépendance ; SVG inline, aucun fichier image ni audio.</li>
-            <li><code>requestAnimationFrame</code> uniquement pendant le remplissage, arrêté dès que le verre est immobile.</li>
-            <li>Le DOM n'est modifié que si une valeur change ; animations décoratives en CSS.</li>
-            <li>L'<code>AudioContext</code> n'est créé que si le son est activé.</li>
-            <li>Option <code>delay</code> : les chargements très courts n'affichent rien.</li>
+            <li>{t({ fr: '≈ 11 ko gzip, zéro dépendance ; SVG inline, aucun fichier image ni audio.', en: '≈ 11 kB gzipped, zero dependencies; inline SVG, no image or audio files.' })}</li>
+            <li>{t({ fr: 'requestAnimationFrame uniquement pendant le remplissage, arrêté dès que le verre est immobile.', en: 'requestAnimationFrame only while filling, stopped as soon as the glass is still.' })}</li>
+            <li>{t({ fr: "Le DOM n'est modifié que si une valeur change ; animations décoratives en CSS.", en: 'The DOM is only touched when a value changes; decorative animations are pure CSS.' })}</li>
+            <li>{t({ fr: "L'AudioContext n'est créé que si le son est activé.", en: 'The AudioContext is only created when sound is enabled.' })}</li>
+            <li>{t({ fr: "Option delay : les chargements très courts n'affichent rien.", en: 'delay option: very short loads show nothing.' })}</li>
           </ul>
         </section>
       </article>

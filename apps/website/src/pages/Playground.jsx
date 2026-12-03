@@ -1,25 +1,33 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LithaLoader } from 'litha-espresso-loader';
 import { CodeTabs } from '../components/CodeBlock.jsx';
-import { DRINKS, PRESETS, PKG } from '../data/site.js';
+import { useLang } from '../i18n.jsx';
+import { DRINKS, PRESETS, PRESET_LABELS, PKG } from '../data/site.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const COLOR_LABELS = { primary: 'Machine', primaryDark: 'Ombres', accent: 'Accent', coffee: 'Café', crema: 'Crema' };
+const COLOR_LABELS = {
+  primary: { fr: 'Machine', en: 'Machine' },
+  primaryDark: { fr: 'Ombres', en: 'Shadows' },
+  accent: { fr: 'Accent', en: 'Accent' },
+  coffee: { fr: 'Café', en: 'Coffee' },
+  crema: { fr: 'Crema', en: 'Crema' }
+};
 const STATE_LABELS = {
-  idle: 'Au repos',
-  pending: 'En attente (delay)',
-  loading: 'Préparation',
-  finishing: 'Finition',
-  ready: 'Prêt ☕',
-  error: 'Erreur'
+  idle: { fr: 'Au repos', en: 'Idle' },
+  pending: { fr: 'En attente (delay)', en: 'Waiting (delay)' },
+  loading: { fr: 'Préparation', en: 'Brewing' },
+  finishing: { fr: 'Finition', en: 'Finishing' },
+  ready: { fr: 'Prêt ☕', en: 'Ready ☕' },
+  error: { fr: 'Erreur', en: 'Error' }
 };
 
 export default function Playground() {
+  const { lang: siteLang, t } = useLang();
   const [drink, setDrink] = useState('cappuccino');
   const [mode, setMode] = useState('indeterminate');
   const [progress, setProgress] = useState(35);
   const [display, setDisplay] = useState('inline');
-  const [lang, setLang] = useState('fr');
+  const [lang, setLang] = useState(siteLang);
   const [title, setTitle] = useState('');
   const [messages, setMessages] = useState('');
   const [colors, setColors] = useState(PRESETS.Litha);
@@ -35,6 +43,9 @@ export default function Playground() {
   const preview = useRef(null);
   const loaderRef = useRef(null);
   const simRef = useRef(0);
+
+  // la langue du loader suit celle du site
+  useEffect(() => setLang(siteLang), [siteLang]);
 
   const options = useMemo(() => {
     const msgs = messages.split('\n').map((s) => s.trim()).filter(Boolean);
@@ -68,8 +79,8 @@ export default function Playground() {
     const push = (evt) => (e) => {
       setState(loader.state);
       if (evt === 'progress' && e.progress % 10 !== 0) return;
-      const t = new Date().toLocaleTimeString('fr-FR');
-      setLog((l) => [`${t}  ${evt}${e.progress != null ? ` ${e.progress} %` : ''}`, ...l].slice(0, 30));
+      const time = new Date().toLocaleTimeString();
+      setLog((l) => [`${time}  ${evt}${e.progress != null ? ` ${e.progress} %` : ''}`, ...l].slice(0, 30));
     };
     const offs = ['show', 'progress', 'ready', 'error', 'hide'].map((evt) => loader.on(evt, push(evt)));
     if (inline) start(loader);
@@ -138,45 +149,54 @@ export default function Playground() {
     setTimeout(() => setState(loaderRef.current?.state), 30);
   };
 
-  const code = useMemo(() => buildSnippets(options, sound, mode, progress), [options, sound, mode, progress]);
+  const code = useMemo(
+    () => buildSnippets(options, sound, mode, progress, siteLang, t),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [options, sound, mode, progress, siteLang]
+  );
 
   return (
     <div className="wrap playground-page">
       <header className="page-head compact">
         <p className="kicker">Playground</p>
-        <h1>Réglez votre machine.</h1>
-        <p className="lead">Chaque réglage s'applique en direct. Le code correspondant est généré en bas de page.</p>
+        <h1>{t({ fr: 'Réglez votre machine.', en: 'Tune your machine.' })}</h1>
+        <p className="lead">
+          {t({
+            fr: "Chaque réglage s'applique en direct. Le code correspondant est généré en bas de page.",
+            en: 'Every setting applies live. The matching code is generated at the bottom of the page.'
+          })}
+        </p>
       </header>
 
       <div className="pg-grid">
-        <form className="pg-controls card" onSubmit={(e) => e.preventDefault()} aria-label="Réglages du loader">
+        <form className="pg-controls card" onSubmit={(e) => e.preventDefault()} aria-label={t({ fr: 'Réglages du loader', en: 'Loader settings' })}>
           <fieldset>
-            <legend>Boisson</legend>
+            <legend>{t({ fr: 'Boisson', en: 'Drink' })}</legend>
             <div className="chips">
               {DRINKS.map((d) => (
                 <label key={d.id} className={`chip ${drink === d.id ? 'on' : ''}`}>
                   <input type="radio" name="drink" value={d.id} checked={drink === d.id} onChange={() => setDrink(d.id)} />
-                  <span aria-hidden="true">{d.emoji}</span> {d.label}
+                  <span aria-hidden="true">{d.emoji}</span> {t(d.label)}
                 </label>
               ))}
             </div>
           </fieldset>
 
           <fieldset>
-            <legend>Chargement</legend>
-            <div className="seg" role="radiogroup" aria-label="Type de chargement">
+            <legend>{t({ fr: 'Chargement', en: 'Loading' })}</legend>
+            <div className="seg" role="radiogroup" aria-label={t({ fr: 'Type de chargement', en: 'Loading type' })}>
               <label className={mode === 'indeterminate' ? 'on' : ''}>
                 <input type="radio" name="mode" checked={mode === 'indeterminate'} onChange={() => onMode('indeterminate')} />
-                Indéterminé
+                {t({ fr: 'Indéterminé', en: 'Indeterminate' })}
               </label>
               <label className={mode === 'progress' ? 'on' : ''}>
                 <input type="radio" name="mode" checked={mode === 'progress'} onChange={() => onMode('progress')} />
-                Progression réelle
+                {t({ fr: 'Progression réelle', en: 'Real progress' })}
               </label>
             </div>
             <label className="range">
               <span>
-                Progression <output>{progress} %</output>
+                {t({ fr: 'Progression', en: 'Progress' })} <output>{progress} %</output>
               </span>
               <input
                 type="range"
@@ -190,7 +210,7 @@ export default function Playground() {
           </fieldset>
 
           <fieldset>
-            <legend>Couleurs</legend>
+            <legend>{t({ fr: 'Couleurs', en: 'Colours' })}</legend>
             <div className="chips">
               {Object.keys(PRESETS).map((name) => (
                 <button
@@ -201,7 +221,7 @@ export default function Playground() {
                   onClick={() => setColors(PRESETS[name])}
                 >
                   <span className="swatch" style={{ background: PRESETS[name].primary, borderColor: PRESETS[name].accent }} />
-                  {name}
+                  {t(PRESET_LABELS[name])}
                 </button>
               ))}
             </div>
@@ -209,24 +229,34 @@ export default function Playground() {
               {Object.keys(COLOR_LABELS).map((k) => (
                 <label key={k}>
                   <input type="color" value={colors[k]} onChange={(e) => setColors({ ...colors, [k]: e.target.value })} />
-                  {COLOR_LABELS[k]}
+                  {t(COLOR_LABELS[k])}
                 </label>
               ))}
             </div>
           </fieldset>
 
           <fieldset>
-            <legend>Textes</legend>
+            <legend>{t({ fr: 'Textes', en: 'Texts' })}</legend>
             <label>
-              Titre
-              <input type="text" value={title} placeholder="Préparation de votre cappuccino…" onChange={(e) => setTitle(e.target.value)} />
+              {t({ fr: 'Titre', en: 'Title' })}
+              <input
+                type="text"
+                value={title}
+                placeholder={t({ fr: 'Préparation de votre cappuccino…', en: 'Brewing your cappuccino…' })}
+                onChange={(e) => setTitle(e.target.value)}
+              />
             </label>
             <label>
-              Messages (un par ligne, vide = humour par défaut)
-              <textarea value={messages} rows={3} placeholder={'Connexion au serveur…\nRécupération des données…'} onChange={(e) => setMessages(e.target.value)} />
+              {t({ fr: 'Messages (un par ligne, vide = humour par défaut)', en: 'Messages (one per line, empty = default jokes)' })}
+              <textarea
+                value={messages}
+                rows={3}
+                placeholder={t({ fr: 'Connexion au serveur…\nRécupération des données…', en: 'Connecting to the server…\nFetching data…' })}
+                onChange={(e) => setMessages(e.target.value)}
+              />
             </label>
             <label>
-              Langue
+              {t({ fr: 'Langue du loader', en: 'Loader language' })}
               <select value={lang} onChange={(e) => setLang(e.target.value)}>
                 <option value="fr">Français</option>
                 <option value="en">English</option>
@@ -235,80 +265,94 @@ export default function Playground() {
           </fieldset>
 
           <fieldset>
-            <legend>Comportement</legend>
+            <legend>{t({ fr: 'Comportement', en: 'Behaviour' })}</legend>
             <label>
-              Thème
+              {t({ fr: 'Thème', en: 'Theme' })}
               <select value={theme} onChange={(e) => setTheme(e.target.value)}>
-                <option value="auto">Auto (système)</option>
-                <option value="light">Clair</option>
-                <option value="dark">Sombre</option>
+                <option value="auto">{t({ fr: 'Auto (système)', en: 'Auto (system)' })}</option>
+                <option value="light">{t({ fr: 'Clair', en: 'Light' })}</option>
+                <option value="dark">{t({ fr: 'Sombre', en: 'Dark' })}</option>
               </select>
             </label>
             <label>
-              Fermeture auto après « prêt » (ms, vide = manuelle)
+              {t({ fr: 'Fermeture auto après « prêt » (ms, vide = manuelle)', en: 'Auto-close after “ready” (ms, empty = manual)' })}
               <input type="number" min="0" step="100" value={autoClose} onChange={(e) => setAutoClose(e.target.value)} />
             </label>
             <label className="check">
-              <input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)} /> Son (écoulement + ding)
+              <input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)} />{' '}
+              {t({ fr: 'Son (écoulement + ding)', en: 'Sound (pouring + ding)' })}
             </label>
             <label className="check">
-              <input type="checkbox" checked={reduced} onChange={(e) => setReduced(e.target.checked)} /> Forcer « réduire les animations »
+              <input type="checkbox" checked={reduced} onChange={(e) => setReduced(e.target.checked)} />{' '}
+              {t({ fr: 'Forcer « réduire les animations »', en: 'Force “reduce motion”' })}
             </label>
             <label className="check">
-              <input type="checkbox" checked={beans} onChange={(e) => setBeans(e.target.checked)} /> Grains flottants
+              <input type="checkbox" checked={beans} onChange={(e) => setBeans(e.target.checked)} />{' '}
+              {t({ fr: 'Grains flottants', en: 'Floating beans' })}
             </label>
             <label className="check">
-              <input type="checkbox" checked={dismissible} onChange={(e) => setDismissible(e.target.checked)} /> Fermable pendant le chargement
+              <input type="checkbox" checked={dismissible} onChange={(e) => setDismissible(e.target.checked)} />{' '}
+              {t({ fr: 'Fermable pendant le chargement', en: 'Closable while loading' })}
             </label>
           </fieldset>
         </form>
 
-        <section className="pg-preview" aria-label="Aperçu">
+        <section className="pg-preview" aria-label={t({ fr: 'Aperçu', en: 'Preview' })}>
           <div className="pg-toolbar">
-            <div className="seg" role="radiogroup" aria-label="Affichage">
+            <div className="seg" role="radiogroup" aria-label={t({ fr: 'Affichage', en: 'Display' })}>
               <label className={display === 'inline' ? 'on' : ''}>
                 <input type="radio" name="display" checked={display === 'inline'} onChange={() => setDisplay('inline')} />
-                Dans l'aperçu
+                {t({ fr: "Dans l'aperçu", en: 'In the preview' })}
               </label>
               <label className={display === 'modal' ? 'on' : ''}>
                 <input type="radio" name="display" checked={display === 'modal'} onChange={() => setDisplay('modal')} />
-                En modale
+                {t({ fr: 'En modale', en: 'As a modal' })}
               </label>
             </div>
             <span className={`status st-${state}`} role="status">
-              {STATE_LABELS[state] || state}
+              {t(STATE_LABELS[state]) || state}
             </span>
           </div>
 
           <div className="pg-stage" ref={preview}>
             <div className="pg-idle">
-              <p>{display === 'modal' ? 'Le loader s’ouvrira en plein écran.' : 'Machine au repos.'}</p>
+              <p>
+                {display === 'modal'
+                  ? t({ fr: 'Le loader s’ouvrira en plein écran.', en: 'The loader will open full screen.' })
+                  : t({ fr: 'Machine au repos.', en: 'Machine idle.' })}
+              </p>
               <button type="button" className="btn" onClick={() => start()}>
-                Démarrer
+                {t({ fr: 'Démarrer', en: 'Start' })}
               </button>
             </div>
           </div>
 
           <div className="pg-actions">
             <button type="button" className="btn" onClick={() => start()}>
-              ▶ Démarrer
+              ▶ {t({ fr: 'Démarrer', en: 'Start' })}
             </button>
             <button type="button" className="btn ghost" onClick={simulate}>
-              ⚡ Simuler un chargement
+              ⚡ {t({ fr: 'Simuler un chargement', en: 'Simulate a load' })}
             </button>
             <button type="button" className="btn ghost" onClick={act((l) => l.done())}>
-              ✓ Terminer
+              ✓ {t({ fr: 'Terminer', en: 'Finish' })}
             </button>
-            <button type="button" className="btn ghost" onClick={act((l) => l.fail('Le serveur a renversé son café.'))}>
-              ✕ Erreur
+            <button
+              type="button"
+              className="btn ghost"
+              onClick={act((l) => l.fail(t({ fr: 'Le serveur a renversé son café.', en: 'The server spilled its coffee.' })))}
+            >
+              ✕ {t({ fr: 'Erreur', en: 'Error' })}
             </button>
             <button type="button" className="btn ghost" onClick={act((l) => l.hide())}>
-              ■ Arrêter
+              ■ {t({ fr: 'Arrêter', en: 'Stop' })}
             </button>
           </div>
 
           <details className="pg-log">
-            <summary>Journal des événements ({log.length})</summary>
+            <summary>
+              {t({ fr: 'Journal des événements', en: 'Event log' })} ({log.length})
+            </summary>
             <ol>
               {log.map((l, i) => (
                 <li key={i}>{l}</li>
@@ -319,16 +363,16 @@ export default function Playground() {
       </div>
 
       <section className="section" aria-labelledby="gen">
-        <h2 id="gen">Code généré</h2>
-        <p className="sub">Copiez-le tel quel dans votre projet.</p>
-        <CodeTabs tabs={code} label="Code généré" />
+        <h2 id="gen">{t({ fr: 'Code généré', en: 'Generated code' })}</h2>
+        <p className="sub">{t({ fr: 'Copiez-le tel quel dans votre projet.', en: 'Copy it as is into your project.' })}</p>
+        <CodeTabs tabs={code} label={t({ fr: 'Code généré', en: 'Generated code' })} />
       </section>
     </div>
   );
 }
 
 /* ---------------------------------------------------------------- code */
-function buildSnippets(o, sound, mode, progress) {
+function buildSnippets(o, sound, mode, progress, siteLang, t) {
   const opts = {};
   if (o.drink !== 'espresso') opts.drink = o.drink;
   if (o.lang !== 'fr') opts.lang = o.lang;
@@ -350,8 +394,8 @@ function buildSnippets(o, sound, mode, progress) {
 const loader = new LithaLoader(${obj});
 
 ${showCall}
-// ... votre chargement ...
-await loader.done();      // ou loader.hide() pour fermer sans animation`;
+${t({ fr: '// ... votre chargement ...', en: '// ... your loading ...' })}
+await loader.done();      ${t({ fr: '// ou loader.hide() pour fermer sans animation', en: '// or loader.hide() to close without animation' })}`;
 
   const reactProps = Object.entries(opts)
     .map(([k, v]) => (typeof v === 'string' ? `${k}="${v}"` : `${k}={${toJs(v, 2)}}`))
@@ -366,7 +410,7 @@ export function Page() {
     <CoffeeLoader
       open={loading}
       progress={${mode === 'progress' ? progress : 'null'}}${reactProps ? '\n    ' + reactProps : ''}
-      onHide={() => console.log('café servi')}
+      onHide={() => console.log('${t({ fr: 'café servi', en: 'coffee served' })}')}
     />
   );
 }`;
@@ -403,7 +447,7 @@ const options = ${toJs(vueOpts, 0)};
 
 <script>
   const el = document.getElementById('coffee');${opts.colors || opts.messages ? `\n  el.options = ${toJs({ colors: opts.colors, messages: opts.messages }, 1)};` : ''}
-  // plus tard : el.setAttribute('done', '')  ou  el.removeAttribute('open')
+  ${t({ fr: "// plus tard : el.setAttribute('done', '')  ou  el.removeAttribute('open')", en: "// later: el.setAttribute('done', '')  or  el.removeAttribute('open')" })}
 </script>`;
 
   return [

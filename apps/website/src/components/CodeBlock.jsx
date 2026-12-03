@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLang } from '../i18n.jsx';
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -26,6 +27,7 @@ export function highlight(code, lang) {
 }
 
 export default function CodeBlock({ code, lang = 'js', title, className = '' }) {
+  const { t } = useLang();
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -40,8 +42,8 @@ export default function CodeBlock({ code, lang = 'js', title, className = '' }) 
     <div className={`code ${className}`}>
       <div className="code-head">
         <span>{title || lang}</span>
-        <button type="button" className="copy" onClick={copy} aria-label={`Copier le code ${title || ''}`.trim()}>
-          {copied ? 'Copié ✓' : 'Copier'}
+        <button type="button" className="copy" onClick={copy} aria-label={`${t({ fr: 'Copier le code', en: 'Copy code' })} ${title || ''}`.trim()}>
+          {copied ? t({ fr: 'Copié ✓', en: 'Copied ✓' }) : t({ fr: 'Copier', en: 'Copy' })}
         </button>
       </div>
       <pre tabIndex={0}>
@@ -52,7 +54,7 @@ export default function CodeBlock({ code, lang = 'js', title, className = '' }) 
 }
 
 /** Onglets de code (JS / React / Vue…). */
-export function CodeTabs({ tabs, label = 'Exemples de code' }) {
+export function CodeTabs({ tabs, label = 'Code' }) {
   const [active, setActive] = useState(0);
   const onKey = (e) => {
     if (e.key === 'ArrowRight') setActive((a) => (a + 1) % tabs.length);
